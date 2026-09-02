@@ -62,7 +62,14 @@
                 </div>
                 <div class="col-md-6">
                     <label>รูปแบบการแข่งขัน</label>
-                    <textarea class="form-control" name="format"><?= esc(old('format', $item['format'] ?? '')) ?></textarea>
+                    <select class="form-select" name="format">
+                        <?php $selectedFormat = old('format', $item['format'] ?? ''); ?>
+                        <option value="" <?= empty($selectedFormat) ? 'selected' : '' ?>>เลือกรูปแบบการแข่งขัน</option>
+                        <option value="Single Elimination" <?= $selectedFormat === 'Single Elimination' ? 'selected' : '' ?>>Single Elimination</option>
+                        <option value="Double Elimination" <?= $selectedFormat === 'Double Elimination' ? 'selected' : '' ?>>Double Elimination</option>
+                        <option value="Round Robin" <?= $selectedFormat === 'Round Robin' ? 'selected' : '' ?>>Round Robin</option>
+                        <option value="Swis" <?= $selectedFormat === 'Swis' ? 'selected' : '' ?>>Swis</option>
+                    </select>
                 </div>
                 <div class="col-md-12">
                     <label>สถานที่การแข่งขัน</label>
