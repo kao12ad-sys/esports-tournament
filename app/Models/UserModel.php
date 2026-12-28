@@ -19,4 +19,16 @@ class UserModel extends Model
         'role'     => 'required|in_list[admin,staff,team_manager,manager_level_2,coach,amateur_athlete,pro_athlete]',
         'status'   => 'required|in_list[active,suspended]',
     ];
+
+    public function getProfile($userId, $role)
+    {
+        if (in_array($role, ['amateur_athlete', 'pro_athlete'])) {
+            return (new \App\Models\AthleteProfileModel())->where('user_id', $userId)->first();
+        } elseif ($role === 'coach') {
+            return (new \App\Models\CoachProfileModel())->where('user_id', $userId)->first();
+        } else {
+            return (new \App\Models\ManagerProfileModel())->where('user_id', $userId)->first();
+        }
+    }
+
 }

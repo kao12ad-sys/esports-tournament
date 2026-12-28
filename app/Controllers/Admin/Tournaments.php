@@ -14,22 +14,51 @@ class Tournaments extends BaseController
         $this->model = new TournamentModel();
     }
 
+    public function getGamePlayers($gameId)
+    {
+        $db = \Config\Database::connect();
+        $game = $db->table('ref_games')->where('game_id', (int)$gameId)->get()->getRowArray();
+        if (!$game) {
+            return $this->response->setJSON(['active_players' => 0, 'substitute_players' => 0]);
+        }
+        return $this->response->setJSON([
+            'active_players'     => (int)$game['active_players'],
+            'substitute_players' => (int)$game['substitute_players'],
+        ]);
+    }
+
     public function index(): string
     {
-        return view('admin/tournaments/index', ['title' => 'จัดการข้อมูลการแข่งขัน', 'items' => $this->model->orderBy('id', 'DESC')->findAll()]);
+        return view('admin/tournaments/index', [
+            'title' => 'จัดการข้อมูลการแข่งขัน', 
+            'items' => $this->model->getTournamentsWithRefs()
+        ]);
+    }
+
+    private function getReferenceData()
+    {
+        $db = \Config\Database::connect();
+        return [
+            'ref_tournament_names' => $db->table('ref_tournament_names')->get()->getResultArray(),
+            'ref_games'            => $db->table('ref_games')->get()->getResultArray(),
+            'ref_levels'           => $db->table('ref_levels')->get()->getResultArray(),
+            'ref_formats'          => $db->table('ref_formats')->get()->getResultArray(),
+            'ref_statuses'         => $db->table('ref_statuses')->get()->getResultArray(),
+        ];
     }
 
     public function new(): string
     {
-        return view('admin/tournaments/form', ['title' => 'เพิ่มการแข่งขัน', 'item' => []]);
+        $data = ['title' => 'เพิ่มการแข่งขัน', 'item' => []];
+        return view('admin/tournaments/form', array_merge($data, $this->getReferenceData()));
     }
 
     public function create()
     {
         $data = $this->request->getPost([
-            'name', 'game_name', 'competition_type', 'division', 'min_players', 'max_players', 'application_criteria',
-            'rules', 'format', 'venue', 'registration_open_at', 'registration_close_at',
-            'start_at', 'end_at', 'status', 'level',
+            'ref_tournament_name_id', 'ref_game_id', 'competition_type', 'division', 'application_criteria',
+            'rules', 'ref_format_id', 'venue', 'registration_open_at', 'registration_close_at', 'max_teams',
+            'start_at', 'end_at', 'status', 'ref_level_id',
         ]);
 
         if (! $this->model->insert($data)) {
@@ -41,15 +70,16 @@ class Tournaments extends BaseController
 
     public function edit($id): string
     {
-        return view('admin/tournaments/form', ['title' => 'แก้ไขการแข่งขัน', 'item' => $this->model->find($id)]);
+        $data = ['title' => 'แก้ไขการแข่งขัน', 'item' => $this->model->find($id)];
+        return view('admin/tournaments/form', array_merge($data, $this->getReferenceData()));
     }
 
     public function update($id)
     {
         $data = $this->request->getPost([
-            'name', 'game_name', 'competition_type', 'division', 'min_players', 'max_players', 'application_criteria',
-            'rules', 'format', 'venue', 'registration_open_at', 'registration_close_at',
-            'start_at', 'end_at', 'status', 'level',
+            'ref_tournament_name_id', 'ref_game_id', 'competition_type', 'division', 'application_criteria',
+            'rules', 'ref_format_id', 'venue', 'registration_open_at', 'registration_close_at', 'max_teams',
+            'start_at', 'end_at', 'status', 'ref_level_id',
         ]);
 
         if (! $this->model->update($id, $data)) {

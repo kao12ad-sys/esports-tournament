@@ -24,7 +24,7 @@
                         <a href="<?= site_url('/') ?>" class="signup-image-link">กลับหน้าเว็บไซต์</a>
                     </div>
                     <div class="signin-form">
-                        <h2 class="form-title">Admin Login</h2>
+                        <h2 class="form-title">Admin & Staff Login</h2>
                         <?php if (session('error')): ?>
                             <div class="alert alert-danger"><?= esc(session('error')) ?></div>
                         <?php endif ?>
@@ -34,7 +34,7 @@
                         <form class="register-form" id="login-form" method="post" action="<?= site_url('adminz/login') ?>">
                             <?= csrf_field() ?>
                             <div class="form-group">
-                                <input name="login" type="text" placeholder="Admin Username or Email" class="form-control input-height" value="<?= esc(old('login')) ?>" required />
+                                <input name="login" type="text" placeholder="Username or Email" class="form-control input-height" value="<?= esc(old('login')) ?>" required />
                             </div>
                             <div class="form-group">
                                 <input name="password" type="password" placeholder="Password" class="form-control input-height" minlength="8" required />
@@ -47,7 +47,6 @@
                                 <button class="btn btn-round btn-primary" name="signin" id="signin" type="submit">Login</button>
                             </div>
                         </form>
-                        <p class="mt-3">admin หรือ admin@example.test / Password@123</p>
                     </div>
                 </div>
             </div>

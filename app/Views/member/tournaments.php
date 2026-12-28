@@ -141,13 +141,14 @@
                 <th>เกม</th>
                 <th>ระดับ</th>
                 <th>ประเภท</th>
+                <th>สถานะการแข่งขัน</th>
                 <th>สถานะสมัคร</th>
                 <th></th>
             </tr></thead>
             <tbody>
             <?php foreach ($tournaments as $t): ?>
                 <?php
-                    $tid       = $t['id'];
+                    $tid       = $t['Tournament_id'];
                     $status    = $registeredStatus[$tid] ?? null;
                     $isReg     = $status !== null;
                     $canCancel = $canRegisterTournament && $isReg;
@@ -155,32 +156,32 @@
                 <tr>
                     <td><a href="<?= site_url('member/tournaments/' . $tid) ?>"><?= esc($t['name']) ?></a></td>
                     <td><?= esc($t['game_name']) ?></td>
-                    <td><span class="badge badge-warning">Level <?= esc($t['level'] ?? 1) ?></span></td>
+                    <td><span class="badge badge-warning"><?= esc($t['level'] ?? 'Level 1') ?></span></td>
                     <td><?= esc($t['competition_type'] === 'team' ? 'ทีม' : 'เดี่ยว') ?></td>
                     <td>
-                        <?php if ($status): ?>
-                            <span class="status-pill <?= esc($status) ?>"><?= esc($status) ?></span>
+                        <?php 
+                            $tStatusText = $t['status'];
+                            if ($t['status'] === 'open') $tStatusText = 'เปิดรับสมัคร';
+                            elseif ($t['status'] === 'closed') $tStatusText = 'ปิดรับสมัคร';
+                            elseif ($t['status'] === 'draft') $tStatusText = 'ร่าง';
+                        ?>
+                        <span class="status-pill <?= esc($t['status']) ?>"><?= esc($tStatusText) ?></span>
+                    </td>
+                    <td>
+                        <?php if ($status): 
+                            $statusText = $status;
+                            if ($status === 'open') $statusText = 'เปิดรับสมัคร';
+                            elseif ($status === 'closed') $statusText = 'ปิดรับสมัคร';
+                            elseif ($status === 'draft') $statusText = 'ร่าง';
+                        ?>
+                            <span class="status-pill <?= esc($status) ?>"><?= esc($statusText) ?></span>
                         <?php else: ?>
                             <span style="color:var(--es-muted); font-size:12px;">-</span>
                         <?php endif ?>
                     </td>
                     <td style="white-space:nowrap;">
                         <?php if ($canRegisterTournament && ! $isReg && $t['status'] === 'open'): ?>
-                            <form method="post" action="<?= site_url('member/tournaments/register/' . $tid) ?>" style="display:inline-flex; gap:6px; align-items:center;">
-                                <?= csrf_field() ?>
-                                <div style="min-width:220px;">
-                                    <select class="form-select" name="athlete_ids[]" multiple size="4" required style="font-size:12px;">
-                                        <?php foreach (($teamAthletes ?? []) as $athlete): ?>
-                                            <option value="<?= esc($athlete['id'], 'attr') ?>"><?= esc($athlete['username']) ?> (<?= esc($athlete['role']) ?>)</option>
-                                        <?php endforeach ?>
-                                    </select>
-                                    <div class="text-muted" style="font-size:11px;">ต้องเลือก <?= esc($t['min_players'] ?? 1) ?>-<?= esc($t['max_players'] ?? ($t['min_players'] ?? 1)) ?> คน</div>
-                                </div>
-                                <input class="form-control" name="note" placeholder="หมายเหตุ" style="font-size:12px; padding:5px 10px; max-width:130px;">
-                                <button class="btn btn-primary btn-sm" type="submit">
-                                    <i class="fas fa-plus"></i> สมัคร
-                                </button>
-                            </form>
+                            <a href="<?= site_url('member/tournaments/register/' . $tid) ?>" class="btn btn-primary btn-sm">สมัครแข่งขัน</a>
                         <?php elseif (! $canRegisterTournament && $t['status'] === 'open' && ! $isReg): ?>
                             <span class="text-muted" style="font-size:12px;">เฉพาะผู้จัดการทีมเท่านั้น</span>
                         <?php endif ?>

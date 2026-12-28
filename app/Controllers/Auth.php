@@ -20,7 +20,7 @@ class Auth extends BaseController
             }
 
             $user = $this->findUserByLogin((string) $this->request->getPost('login'));
-            if (! $user || $user['role'] !== 'admin' || $user['status'] !== 'active' || ! password_verify((string) $this->request->getPost('password'), $user['password_hash'])) {
+            if (! $user || $user['status'] !== 'active' || ! password_verify((string) $this->request->getPost('password'), $user['password_hash']) || ! in_array($user['role'], ['admin', 'staff'], true)) {
                 return redirect()->back()->withInput()->with('error', 'บัญชีผู้ดูแลระบบหรือรหัสผ่านไม่ถูกต้อง');
             }
 
@@ -36,7 +36,7 @@ class Auth extends BaseController
     {
         if ($this->request->getMethod() === 'POST') {
             $rules = [
-                'login_role' => 'required|in_list[admin,staff,member,manager,coach]',
+                'login_role' => 'required|in_list[member,manager,coach]',
                 'login' => 'required',
                 'password' => 'required|min_length[8]',
             ];
@@ -51,17 +51,8 @@ class Auth extends BaseController
                 return redirect()->back()->withInput()->with('error', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
             }
 
-            if ($user['role'] === 'admin') {
-                if ($loginRole !== 'admin') {
-                    $effectiveRole = $this->roleForLoginType($loginRole);
-                    $this->startUserSession($user, $effectiveRole);
-
-                    return redirect()->to($effectiveRole === 'staff' ? '/adminz' : '/member');
-                }
-
-                $this->startUserSession($user);
-
-                return redirect()->to('/adminz');
+            if ($user['role'] === 'admin' || $user['role'] === 'staff') {
+                return redirect()->back()->withInput()->with('error', 'ผู้ดูแลระบบและเจ้าหน้าที่กรุณาเข้าสู่ระบบผ่านหน้า Admin Login');
             }
 
             if (! $this->roleMatchesLoginType($user['role'], $loginRole)) {
@@ -70,7 +61,7 @@ class Auth extends BaseController
 
             $this->startUserSession($user);
 
-            return redirect()->to($user['role'] === 'staff' ? '/adminz' : '/member');
+            return redirect()->to('/member');
         }
 
         return view('auth/login', ['title' => 'เข้าสู่ระบบ']);
@@ -114,12 +105,11 @@ class Auth extends BaseController
                 return redirect()->back()->withInput()->with('error', 'ไม่สามารถสร้างบัญชีได้ กรุณาตรวจสอบข้อมูลอีกครั้ง');
             }
 
-            (new MemberProfileModel())->insert([
+            (new \App\Models\AthleteProfileModel())->insert([
                 'user_id' => $userId,
                 'team_id' => null,
                 'display_name' => $this->request->getPost('username'),
-                'athlete_level' => 'general',
-                'current_role' => $this->roleLabel($role),
+                'athlete_level' => 'Amateur',
                 'status' => 'active',
             ]);
 
@@ -136,9 +126,12 @@ class Auth extends BaseController
 
     public function logout()
     {
+        // กลับไปหน้า login ของฝั่งที่กดออกจากระบบ
+        $loginUrl = str_starts_with(uri_string(), 'adminz') ? '/adminz/login' : '/login';
+
         session()->destroy();
 
-        return redirect()->to('/login')->with('success', 'ออกจากระบบเรียบร้อย');
+        return redirect()->to($loginUrl)->with('success', 'ออกจากระบบเรียบร้อย');
     }
 
     private function startUserSession(array $user, ?string $effectiveRole = null): void
@@ -175,6 +168,10 @@ class Auth extends BaseController
     {
         if ($loginRole === 'member') {
             return in_array($role, ['amateur_athlete', 'pro_athlete'], true);
+        }
+
+        if ($loginRole === 'manager') {
+            return in_array($role, ['team_manager', 'manager_level_2'], true);
         }
 
         return $role === $this->roleForLoginType($loginRole);

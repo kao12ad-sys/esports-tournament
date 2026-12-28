@@ -12,14 +12,54 @@ class Tournament extends BaseController
 {
     public function show(int $id): string
     {
-        $tournament = (new TournamentModel())->find($id);
+        $tournament = (new TournamentModel())->getTournamentWithRefs($id);
         if (! $tournament) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
+        $teamId = session('team_id');
+        $userId = session('user_id');
+
+        // Find the registration for this team/user in this tournament
+        $regModel = new RegistrationModel();
+        $registration = $regModel
+            ->where('tournament_id', $id)
+            ->groupStart()
+                ->where('team_id', $teamId)
+                ->orWhere('user_id', $userId)
+            ->groupEnd()
+            ->first();
+
+        $roster = [];
+        if ($registration) {
+            $db = \Config\Database::connect();
+            $players = $db->table('registration_players')
+                ->where('registration_id', $registration['registrations_id'])
+                ->get()->getResultArray();
+
+            $userModel = new UserModel();
+            foreach ($players as $p) {
+                // athlete
+                $athlete = $p['athlete_id'] ? $userModel->find($p['athlete_id']) : null;
+                // manager
+                $manager = $p['manager_id'] ? $userModel->find($p['manager_id']) : null;
+                // coach
+                $coach = $p['coach_id'] ? $userModel->find($p['coach_id']) : null;
+
+                $roster[] = [
+                    'athlete' => $athlete,
+                    'manager' => $manager,
+                    'coach'   => $coach,
+                    'is_substitute' => (int)$p['is_substitute'],
+                ];
+            }
+        }
+
         return view('member/tournament_show', [
-            'title' => $tournament['name'],
-            'tournament' => $tournament,
+            'title'        => $tournament['name'],
+            'tournament'   => $tournament,
+            'registration' => $registration,
+            'roster'       => $roster,
         ]);
     }
 
@@ -29,7 +69,7 @@ class Tournament extends BaseController
 
         return view('member/tournaments', [
             'title' => 'สมัครและตรวจสอบการแข่งขัน',
-            'tournaments' => (new TournamentModel())->orderBy('start_at', 'ASC')->findAll(),
+            'tournaments' => (new TournamentModel())->getTournamentsWithRefs(),
             'registrations' => (new RegistrationModel())->where('team_id', $teamId)->orWhere('user_id', session('user_id'))->findAll(),
             'canRegisterTournament' => $this->canRegisterTournament(),
             'teamAthletes' => $teamId ? (new UserModel())
@@ -38,6 +78,62 @@ class Tournament extends BaseController
                 ->where('status', 'active')
                 ->orderBy('username', 'ASC')
                 ->findAll() : [],
+            'teamCoaches' => $teamId ? (new UserModel())
+                ->where('team_id', $teamId)
+                ->where('role', 'coach')
+                ->where('status', 'active')
+                ->orderBy('username', 'ASC')
+                ->findAll() : [],
+        ]);
+    }
+
+    public function registerForm(int $id)
+    {
+        if (! $this->canRegisterTournament()) {
+            return redirect()->back()->with('error', 'เฉพาะผู้จัดการทีมเท่านั้นที่สามารถสมัครการแข่งขันได้');
+        }
+
+        $tournament = (new TournamentModel())->getTournamentWithRefs($id);
+        if (! $tournament || ($tournament['ref_status_name'] ?? $tournament['status']) !== 'เปิด' && ($tournament['ref_status_name'] ?? $tournament['status']) !== 'open') {
+            return redirect()->back()->with('error', 'รายการนี้ยังไม่เปิด');
+        }
+
+        if ($tournament['max_teams']) {
+            $regCount = (new \App\Models\RegistrationModel())
+                ->where('tournament_id', $id)
+                ->whereIn('status', ['pending', 'approved'])
+                ->countAllResults();
+            if ($regCount >= (int)$tournament['max_teams']) {
+                return redirect()->back()->with('error', 'การแข่งขันนี้มีผู้สมัครเต็มจำนวนแล้ว');
+            }
+        }
+
+
+        $teamId = session('team_id');
+        
+        if ($teamId) {
+            $team = (new \App\Models\TeamModel())->find($teamId);
+            if ($team) {
+                $teamLevel = (int) ($team['ref_level_id'] ?? 1);
+                $tournamentLevel = (int) ($tournament['ref_level_id'] ?? $tournament['level'] ?? 1);
+                $role = session('role');
+
+                if ($role === 'team_manager' && $teamLevel !== $tournamentLevel) {
+                    $levelsMap = [1 => 'Rookie', 2 => 'Amateur', 3 => 'Semi-Pro', 4 => 'Pro-Player'];
+                    $tName = $tournament['level'] ?? '-';
+                    $teamName = $levelsMap[$teamLevel] ?? 'Level ' . $teamLevel;
+                    return redirect()->back()->with('error', 'ระดับของทีม (' . $teamName . ') ไม่ตรงกับระดับของการแข่งขัน (' . $tName . ')');
+                }
+            }
+        }
+
+        $userModel = new UserModel();
+
+        return view('member/tournament_register', [
+            'title' => 'สมัครเข้าร่วมการแข่งขัน',
+            'tournament' => $tournament,
+            'teamAthletes' => $teamId ? $userModel->where('team_id', $teamId)->whereIn('role', ['amateur_athlete', 'pro_athlete'])->where('status', 'active')->orderBy('username', 'ASC')->findAll() : [],
+            'teamCoaches' => $teamId ? $userModel->where('team_id', $teamId)->where('role', 'coach')->where('status', 'active')->orderBy('username', 'ASC')->findAll() : [],
         ]);
     }
 
@@ -47,20 +143,34 @@ class Tournament extends BaseController
             return redirect()->back()->with('error', 'เฉพาะผู้จัดการทีมเท่านั้นที่สามารถสมัครการแข่งขันได้');
         }
 
-        $tournament = (new TournamentModel())->find($id);
-        if (! $tournament || $tournament['status'] !== 'open') {
-            return redirect()->back()->with('error', 'รายการนี้ยังไม่เปิดรับสมัคร');
+        $tournament = (new TournamentModel())->getTournamentWithRefs($id);
+        if (! $tournament || ($tournament['ref_status_name'] ?? $tournament['status']) !== 'เปิด' && ($tournament['ref_status_name'] ?? $tournament['status']) !== 'open') {
+            return redirect()->back()->with('error', 'รายการนี้ยังไม่เปิด');
         }
+
+        if ($tournament['max_teams']) {
+            $regCount = (new \App\Models\RegistrationModel())
+                ->where('tournament_id', $id)
+                ->whereIn('status', ['pending', 'approved'])
+                ->countAllResults();
+            if ($regCount >= (int)$tournament['max_teams']) {
+                return redirect()->back()->with('error', 'การแข่งขันนี้มีผู้สมัครเต็มจำนวนแล้ว');
+            }
+        }
+
 
         if (session('team_id')) {
             $team = (new \App\Models\TeamModel())->find(session('team_id'));
             if ($team) {
-                $teamLevel = (int) ($team['level'] ?? 1);
-                $tournamentLevel = (int) ($tournament['level'] ?? 1);
+                $teamLevel = (int) ($team['ref_level_id'] ?? 1);
+                $tournamentLevel = (int) ($tournament['ref_level_id'] ?? $tournament['level'] ?? 1);
                 $role = session('role');
 
                 if ($role === 'team_manager' && $teamLevel !== $tournamentLevel) {
-                    return redirect()->back()->with('error', 'ระดับของทีม (' . $teamLevel . ') ไม่ตรงกับระดับของการแข่งขัน (' . $tournamentLevel . ')');
+                    $levelsMap = [1 => 'Rookie', 2 => 'Amateur', 3 => 'Semi-Pro', 4 => 'Pro-Player'];
+                    $tName = $tournament['level'] ?? '-';
+                    $teamName = $levelsMap[$teamLevel] ?? 'Level ' . $teamLevel;
+                    return redirect()->back()->with('error', 'ระดับของทีม (' . $teamName . ') ไม่ตรงกับระดับของการแข่งขัน (' . $tName . ')');
                 }
 
                 if ($role === 'manager_level_2' && $tournamentLevel < 2) {
@@ -82,34 +192,50 @@ class Tournament extends BaseController
             return redirect()->back()->with('error', 'ทีมนี้สมัครรายการนี้แล้ว');
         }
 
-        $athleteIds = array_values(array_unique(array_map('intval', (array) $this->request->getPost('athlete_ids'))));
-        $minPlayers = max(1, (int) ($tournament['min_players'] ?? 1));
-        $maxPlayers = max($minPlayers, (int) ($tournament['max_players'] ?? $minPlayers));
+        $rawActive = array_filter(array_map('intval', (array) $this->request->getPost('active_ids')));
+        $rawSubstitute = array_filter(array_map('intval', (array) $this->request->getPost('substitute_ids')));
+        $rawCoach = array_filter(array_map('intval', (array) $this->request->getPost('coach_ids')));
 
-        if (count($athleteIds) < $minPlayers) {
-            return redirect()->back()->with('error', 'จำนวนนักกีฬาไม่ครบตามที่กำหนด ต้องเลือกอย่างน้อย ' . $minPlayers . ' คน');
+        $allRawIds = array_merge($rawActive, $rawSubstitute, $rawCoach);
+        if (count($allRawIds) !== count(array_unique($allRawIds))) {
+            return redirect()->back()->with('error', 'ห้ามเลือกผู้เล่นซ้ำซ้อน (ชื่อเดียวกันในหลายช่อง)');
         }
 
-        if (count($athleteIds) > $maxPlayers) {
-            return redirect()->back()->with('error', 'เลือกนักกีฬาได้ไม่เกิน ' . $maxPlayers . ' คน');
+        $activeIds = array_values(array_unique($rawActive));
+        $substituteIds = array_values(array_unique($rawSubstitute));
+        $coachIds = array_values(array_unique($rawCoach));
+        $allIds = array_merge($activeIds, $substituteIds, $coachIds);
+
+        $minPlayers = max(1, (int) ($tournament['active_players'] ?? 1));     // Active (from ref_games)
+        $maxPlayers = max(0, (int) ($tournament['substitute_players'] ?? 0)); // Substitute (from ref_games)
+
+        if (count($activeIds) !== $minPlayers) {
+            return redirect()->back()->with('error', 'จำนวนผู้เล่นตัวจริงต้องมี ' . $minPlayers . ' คน');
         }
 
-        $validAthletes = (new UserModel())
+        if (count($substituteIds) > $maxPlayers) {
+            return redirect()->back()->with('error', 'จำนวนผู้เล่นสำรองห้ามเกิน ' . $maxPlayers . ' คน');
+        }
+
+        if (count($coachIds) > 1) {
+            return redirect()->back()->with('error', 'เลือกผู้ฝึกสอนได้ไม่เกิน 1 คน');
+        }
+
+        $validMembers = (new UserModel())
             ->where('team_id', session('team_id'))
-            ->whereIn('role', ['amateur_athlete', 'pro_athlete'])
             ->where('status', 'active')
-            ->whereIn('id', $athleteIds ?: [0])
+            ->whereIn('id', $allIds ?: [0])
             ->findAll();
 
-        if (count($validAthletes) !== count($athleteIds)) {
-            return redirect()->back()->with('error', 'รายชื่อนักกีฬาที่เลือกไม่ถูกต้อง');
+        if (count($validMembers) !== count($allIds)) {
+            return redirect()->back()->with('error', 'รายชื่อสมาชิกที่เลือกไม่ถูกต้อง หรือไม่ได้อยู่ในทีมของคุณ');
         }
 
         $data = [
             'tournament_id' => $id,
-            'registered_by' => session('user_id'),
+            
             'status' => 'pending',
-            'note' => $this->request->getPost('note'),
+            
         ];
 
         if ($tournament['competition_type'] === 'team') {
@@ -124,14 +250,46 @@ class Tournament extends BaseController
         $registrationId = $registrationModel->insert($data);
 
         if ($registrationId) {
-            $rows = array_map(static fn ($athleteId) => [
-                'registration_id' => $registrationId,
-                'user_id' => $athleteId,
-            ], $athleteIds);
-            (new RegistrationPlayerModel())->insertBatch($rows);
+            $managerId = session('user_id');
+            $coachId = !empty($coachIds) ? $coachIds[0] : null;
+            
+            $rows = [];
+            foreach ($activeIds as $uid) {
+                $rows[] = [
+                    'registration_id' => $registrationId, 
+                    'athlete_id' => $uid, 
+                    'manager_id' => $managerId,
+                    'coach_id' => $coachId,
+                    'is_substitute' => 0
+                ];
+            }
+            foreach ($substituteIds as $uid) {
+                $rows[] = [
+                    'registration_id' => $registrationId, 
+                    'athlete_id' => $uid, 
+                    'manager_id' => $managerId,
+                    'coach_id' => $coachId,
+                    'is_substitute' => 1
+                ];
+            }
+            
+            if (!empty($rows)) {
+                (new RegistrationPlayerModel())->insertBatch($rows);
+            }
+            
+            // Auto close if full
+            if (!empty($tournament['max_teams'])) {
+                $newCount = (new \App\Models\RegistrationModel())
+                    ->where('tournament_id', $id)
+                    ->whereIn('status', ['pending', 'approved'])
+                    ->countAllResults();
+                if ($newCount >= (int)$tournament['max_teams']) {
+                    (new \App\Models\TournamentModel())->update($id, ['status' => 'closed']);
+                }
+            }
         }
 
-        return redirect()->back()->with('success', 'ส่งใบสมัครแล้ว รอผู้ดูแลอนุมัติ');
+        return redirect()->to('/member/tournaments')->with('success', 'ส่งใบสมัครการแข่งขัน ' . esc($tournament['name']) . ' แล้ว รอผู้ดูแลอนุมัติ');
     }
 
     public function cancel(int $id)
@@ -168,8 +326,8 @@ class Tournament extends BaseController
             return redirect()->back()->with('error', 'กรุณาระบุเหตุผลในการยกเลิก');
         }
 
-        (new RegistrationPlayerModel())->where('registration_id', $reg['id'])->delete();
-        $model->delete($reg['id']);
+        (new RegistrationPlayerModel())->where('registration_id', $reg['registrations_id'])->delete();
+        $model->delete($reg['registrations_id']);
 
         return redirect()->back()->with('success', 'ยกเลิกการสมัครแข่งขันเรียบร้อย เหตุผล: ' . esc($reason));
     }

@@ -3,8 +3,6 @@
 <?php
     $selectedRole = old('login_role', 'member');
     $roles = [
-        'admin'   => ['label' => 'Admin',   'hint' => 'ผู้ดูแลระบบสูงสุด จัดการทุกส่วนของเว็บไซต์'],
-        'staff'   => ['label' => 'Staff',   'hint' => 'เจ้าหน้าที่จัดการข้อมูล เพิ่ม/แก้ไขได้ ไม่มีสิทธิ์ลบ'],
         'member'  => ['label' => 'Member',  'hint' => 'นักกีฬาทั่วไปหรือนักกีฬาอาชีพ'],
         'manager' => ['label' => 'Manager', 'hint' => 'ผู้จัดการทีม แก้ไขรายละเอียดทีมได้'],
         'coach'   => ['label' => 'Coach',   'hint' => 'ผู้ฝึกสอน ดูข้อมูลทีมและรายงานการแข่งขัน'],
@@ -17,14 +15,6 @@
             <div class="muted mb-2">National Esports Tournament Platform</div>
             <h1>เข้าสู่ระบบตามบทบาทที่ได้รับ</h1>
             <p>เลือกประเภทผู้ใช้งานก่อนเข้าสู่ระบบ เพื่อพาไปยังพื้นที่ทำงานที่ถูกต้องและจำกัดสิทธิ์ตาม role ของบัญชี</p>
-        </div>
-        <div class="login-examples">
-            <div class="login-example"><span>Admin</span><strong>admin</strong></div>
-            <div class="login-example"><span>Staff</span><strong>staff@example.test</strong></div>
-            <div class="login-example"><span>Manager</span><strong>manager@example.test</strong></div>
-            <div class="login-example"><span>Coach</span><strong>coach@example.test</strong></div>
-            <div class="login-example"><span>Member</span><strong>player@example.test</strong></div>
-            <p class="muted mb-0">รหัสผ่านตัวอย่างทั้งหมด: <strong>Password@123</strong></p>
         </div>
     </div>
 

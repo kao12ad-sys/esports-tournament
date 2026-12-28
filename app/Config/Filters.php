@@ -80,7 +80,7 @@ class Filters extends BaseFilters
             'invalidchars',
         ],
         'after' => [
-            'secureheaders',
+            // 'secureheaders', // Disabled: was blocking inline JS and external CSS via CSP
         ],
     ];
 

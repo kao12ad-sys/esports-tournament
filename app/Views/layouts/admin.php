@@ -31,144 +31,44 @@
     <link rel="shortcut icon" href="<?= base_url('templates/source/assets/img/favicon.ico') ?>" />
 
     <style {csp-style-nonce}>
-        /* ===== Dark Mode (Default) ===== */
-        :root {
-            --es-bg:      #222736;
-            --es-panel:   #2a3042;
-            --es-card:    #2a3042;
-            --es-line:    #35384a;
-            --es-text:    #f5f7fb;
-            --es-muted:   #96a2b4;
-            --es-accent:  #4680ff;
-            --es-accent2: #6673fc;
-            --es-success: #31d0aa;
-            --es-warning: #ffc857;
-            --es-danger:  #ff5470;
-        }
-        /* ===== Light Mode ===== */
-        [data-theme="light"] {
-            --es-bg:      #f4f6f9;
-            --es-panel:   #ffffff;
-            --es-card:    #ffffff;
-            --es-line:    #dae1ed;
-            --es-text:    #1e293b;
-            --es-muted:   #64748b;
-            --es-accent:  #4680ff;
-            --es-accent2: #6673fc;
-        }
+        /* ===== Hide unused setting panel ===== */
+        .settingSidebar, .settingPanelToggle { display: none !important; }
 
-        /* ===== Base ===== */
-        html, body, .page-wrapper, .page-container, .page-content-wrapper, .page-content {
-            background: var(--es-bg) !important;
-            color: var(--es-text) !important;
-            border-left: 0 !important;
-            border-right: 0 !important;
-            outline: 0 !important;
-            box-shadow: none;
-            transition: background 0.25s, color 0.25s;
+        /* ===== Sidebar Active State ===== */
+        .sidemenu > li.nav-item.active > a,
+        .sidemenu > li.nav-item.active > a:hover {
+            background: rgba(102, 115, 252, 0.12) !important;
+            color: #6673fc !important;
+            border-left: 3px solid #6673fc;
         }
-        body { font-family: Poppins, Arial, sans-serif; }
-        .page-content { min-height: calc(100vh - 117px); padding-bottom: 28px; }
-        body::before, body::after,
-        .page-wrapper::before, .page-wrapper::after,
-        .page-container::before, .page-container::after {
-            display: none !important;
-            content: none !important;
-        }
-        .settingSidebar, .settingPanelToggle {
-            display: none !important;
-        }
-
-        /* ===== Header & Sidebar ===== */
-        .page-header, .page-logo, .sidebar-container, .sidemenu-container, .left-sidemenu, .page-footer {
-            background: var(--es-panel) !important;
-            border-color: var(--es-line) !important;
-        }
-        .page-header { box-shadow: 0 2px 16px rgba(0,0,0,.12); }
-        .page-logo a, .logo-default, .username, .sidebar-user-details .user-name, .page-title {
-            color: var(--es-text) !important; font-weight: 700;
-        }
-        .page-bar { background: transparent !important; border: 0 !important; margin-bottom: 20px; }
-        .page-breadcrumb, .page-breadcrumb a, .sidebar-user-details .user-role, .text-muted {
-            color: var(--es-muted) !important;
-        }
-
-        /* ===== Sidebar Menu ===== */
-        .sidemenu .nav-link { border-radius: 8px; margin: 2px 10px; color: var(--es-muted) !important; }
-        .sidemenu .nav-link:hover, .sidemenu .nav-item.active > .nav-link {
-            background: rgba(70, 128, 255, .1) !important;
-            color: var(--es-accent) !important;
-        }
-        .sidemenu .nav-link i, .sidemenu .nav-link svg { color: inherit !important; stroke: currentColor !important; }
-
-        /* ===== Cards / Panels ===== */
-        .card, .card-box, .white-box, .panel, .modal-content, .dropdown-menu, .table-responsive {
-            background: var(--es-card) !important;
-            border: 1px solid var(--es-line) !important;
-            border-radius: 10px !important;
-            box-shadow: 0 4px 20px rgba(0,0,0,.08) !important;
-            color: var(--es-text) !important;
-        }
-        .card-head { background: transparent !important; border-bottom: 1px solid var(--es-line) !important; padding: 15px 20px; }
-        .card-head header, .card-title, h1, h2, h3, h4, h5, h6, label, strong { color: var(--es-text) !important; }
-
-        /* ===== Forms ===== */
-        .form-control, .form-select, select, textarea, input[type=text], input[type=email],
-        input[type=password], input[type=date], input[type=datetime-local], input[type=number] {
-            background: var(--es-panel) !important;
-            border: 1px solid var(--es-line) !important;
-            color: var(--es-text) !important;
-            border-radius: 6px !important;
-        }
-        .form-control::placeholder { color: var(--es-muted) !important; }
-
-        /* ===== Tables ===== */
-        .table { color: var(--es-muted) !important; margin-bottom: 0; }
-        .table thead th { background: rgba(0,0,0,.04) !important; border-color: var(--es-line) !important; color: var(--es-text) !important; font-size: 12px; text-transform: uppercase; }
-        [data-theme="dark"] .table thead th { background: #101827 !important; }
-        .table td { background: transparent !important; border-color: var(--es-line) !important; color: var(--es-muted) !important; vertical-align: middle; }
-        .table-striped tbody tr:nth-of-type(odd) { background: rgba(255,255,255,.02) !important; }
-        .table-hover tbody tr:hover { background: rgba(70,128,255,.08) !important; }
-        .table-hover tbody tr:hover td { color: var(--es-accent) !important; }
-
-        /* ===== Buttons ===== */
-        .btn-primary, .btn-info, .btn-success, .btn.default-btn {
-            background: var(--es-accent) !important; border-color: var(--es-accent) !important; color: #06111c !important; border-radius: 6px;
-        }
-        .btn-warning { background: var(--es-warning) !important; border-color: var(--es-warning) !important; color: #111827 !important; }
-        .btn-danger  { background: var(--es-danger)  !important; border-color: var(--es-danger)  !important; color: #fff !important; }
-        .btn-default, .btn-outline-primary, .btn-secondary {
-            background: var(--es-panel) !important; border: 1px solid var(--es-line) !important; color: var(--es-text) !important;
-        }
-
-        /* ===== Badges ===== */
-        .badge-info, .badge-primary { background: rgba(0,229,255,.14) !important; color: var(--es-accent) !important; border: 1px solid rgba(0,229,255,.35); }
-        .badge-success { background: rgba(49,208,170,.14) !important; color: var(--es-success) !important; border: 1px solid rgba(49,208,170,.35); }
-        .badge-warning { background: rgba(255,200,87,.16) !important; color: var(--es-warning) !important; border: 1px solid rgba(255,200,87,.35); }
-        .badge-danger  { background: rgba(255,84,112,.14)  !important; color: var(--es-danger)  !important; border: 1px solid rgba(255,84,112,.35); }
+        .sidemenu > li.nav-item.active > a svg,
+        .sidemenu > li.nav-item.active > a i { color: #6673fc !important; }
 
         /* ===== Stat Cards ===== */
-        .stat-card { border-radius: 10px; padding: 25px; color: #fff; position: relative; overflow: hidden; margin-bottom: 25px; transition: transform .25s; border: 1px solid rgba(255,255,255,.12); }
+        .stat-card { border-radius: 10px; padding: 25px; color: #fff; position: relative; overflow: hidden; margin-bottom: 25px; transition: transform .25s; }
         .stat-card:hover { transform: translateY(-4px); }
         .stat-icon { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 40px; opacity: .25; }
         .stat-value { font-size: 28px; font-weight: 700; margin-bottom: 5px; color: #fff !important; }
-        .stat-label { font-size: 14px; opacity: .88; color: #d9e2f2 !important; }
-        .bg-purple  { background: linear-gradient(135deg,#292d58,#7c3cff) !important; }
-        .bg-primary { background: linear-gradient(135deg,#1880c9,#4680ff) !important; }
-        .bg-success { background: linear-gradient(135deg,#0f766e,#31d0aa) !important; }
-        .bg-warning { background: linear-gradient(135deg,#9a6700,#ffc857) !important; }
-        .bg-danger  { background: linear-gradient(135deg,#9f1239,#ff5470) !important; }
-        .bg-info    { background: linear-gradient(135deg,#1880c9,#4abad2) !important; }
+        .stat-label { font-size: 14px; opacity: .88; color: rgba(255,255,255,.85) !important; }
+        .bg-purple  { background: linear-gradient(135deg,#5b2d8e,#9b59b6) !important; }
+        .bg-primary { background: linear-gradient(135deg,#1a6ec9,#4680ff) !important; }
+        .bg-success { background: linear-gradient(135deg,#1a7a5e,#2ecc71) !important; }
+        .bg-warning { background: linear-gradient(135deg,#c87f0a,#f39c12) !important; }
+        .bg-danger  { background: linear-gradient(135deg,#a82232,#e74c3c) !important; }
+        .bg-info    { background: linear-gradient(135deg,#1a7aa8,#3498db) !important; }
 
-        /* ===== Alerts ===== */
-        .alert { border-radius: 8px; border: 1px solid var(--es-line); }
+        /* ===== Status Pills ===== */
+        .status-pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; background: rgba(102,115,252,.1); color: #6673fc; border: 1px solid rgba(102,115,252,.3); }
+        .status-pill.approved, .status-pill.open { background: rgba(46,204,113,.12); color: #27ae60; border-color: rgba(46,204,113,.3); }
+        .status-pill.pending, .status-pill.draft { background: rgba(243,156,18,.14); color: #e67e22; border-color: rgba(243,156,18,.3); }
+        .status-pill.rejected, .status-pill.closed { background: rgba(231,76,60,.12); color: #c0392b; border-color: rgba(231,76,60,.3); }
 
-        /* ===== Theme Toggle Button ===== */
-        #theme-switch { cursor: pointer; font-size: 18px; color: var(--es-text); padding: 8px 12px; display: flex; align-items: center; }
-        #theme-switch:hover { color: var(--es-accent); }
+        /* ===== Theme Toggle ===== */
+        #theme-switch { cursor: pointer; font-size: 16px; padding: 8px 12px; display: flex; align-items: center; }
     </style>
 </head>
 <body class="page-header-fixed sidemenu-closed-hidelogo page-content-white page-md header-white white-sidebar-color logo-white">
+
 <div class="page-wrapper">
 
     <!-- ===== HEADER ===== -->
@@ -249,10 +149,33 @@
                                 ['url' => site_url('adminz/people?role=team_manager'), 'icon' => 'briefcase', 'label' => 'ผู้จัดการทีม'],
                                 ['url' => site_url('adminz/people?role=athletes'),   'icon' => 'users',       'label' => 'นักกีฬา'],
                                 ['url' => site_url('adminz/reports'),                'icon' => 'bar-chart-2', 'label' => 'รายงาน'],
+                                ['url' => site_url('adminz/references'),             'icon' => 'settings',    'label' => 'ตั้งค่าตารางอ้างอิง'],
                             ];
                         ?>
-                        <?php foreach ($menuItems as $item): ?>
-                            <?php $active = (strpos($current_url, $item['url']) !== false) ? 'active' : ''; ?>
+                        <?php
+                            $full_current_url = $current_url;
+                            if (!empty($_SERVER['QUERY_STRING'])) {
+                                $full_current_url .= '?' . $_SERVER['QUERY_STRING'];
+                            }
+                            
+                            $bestMatchIndex = -1;
+                            $maxMatchLength = 0;
+                            foreach ($menuItems as $index => $item) {
+                                // For the exact match of dashboard
+                                if ($item['url'] === site_url('adminz') && $full_current_url !== site_url('adminz')) {
+                                    continue;
+                                }
+                                
+                                if (strpos($full_current_url, $item['url']) !== false) {
+                                    if (strlen($item['url']) > $maxMatchLength) {
+                                        $maxMatchLength = strlen($item['url']);
+                                        $bestMatchIndex = $index;
+                                    }
+                                }
+                            }
+                        ?>
+                        <?php foreach ($menuItems as $index => $item): ?>
+                            <?php $active = ($index === $bestMatchIndex) ? 'active' : ''; ?>
                             <li class="nav-item <?= $active ?>">
                                 <a href="<?= esc($item['url'], 'attr') ?>" class="nav-link">
                                     <i data-feather="<?= esc($item['icon'], 'attr') ?>"></i>
@@ -324,5 +247,6 @@
 <?php if (isset($scripts)): ?>
     <?= $scripts ?>
 <?php endif ?>
+<?= $this->renderSection('scripts') ?>
 </body>
 </html>

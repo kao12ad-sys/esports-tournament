@@ -1,0 +1,8 @@
+# โฟลเดอร์อัปโหลด: ให้เปิดได้เฉพาะไฟล์รูปที่มีนามสกุลเดียว ห้ามรันสคริปต์ทุกชนิด
+Options -Indexes -ExecCGI
+
+Require all denied
+
+<FilesMatch "^[^.]+\.(?i:jpe?g|png|webp)$">
+    Require all granted
+</FilesMatch>

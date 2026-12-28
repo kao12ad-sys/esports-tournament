@@ -7,22 +7,61 @@ use CodeIgniter\Model;
 class TournamentModel extends Model
 {
     protected $table = 'tournaments';
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'Tournament_id';
     protected $returnType = 'array';
-    protected $useTimestamps = true;
+    protected $useTimestamps = true; // created_at and updated_at still exist
     protected $allowedFields = [
-        'name', 'game_name', 'competition_type', 'division', 'min_players', 'max_players', 'application_criteria',
-        'rules', 'format', 'venue', 'registration_open_at', 'registration_close_at',
-        'start_at', 'end_at', 'status', 'level',
+        'competition_type', 'division', 'application_criteria',
+        'rules', 'venue', 'registration_open_at', 'registration_close_at',
+        'start_at', 'end_at', 'status', 'max_teams',
+        'ref_tournament_name_id', 'ref_game_id', 'ref_level_id', 'ref_format_id'
     ];
+    
     protected $validationRules = [
-        'name'             => 'required|max_length[190]',
-        'game_name'        => 'required|max_length[120]',
-        'competition_type' => 'required|in_list[solo,team]',
-        'division'         => 'permit_empty|max_length[120]',
-        'min_players'      => 'permit_empty|integer|greater_than_equal_to[1]',
-        'max_players'      => 'permit_empty|integer|greater_than_equal_to[1]',
-        'status'           => 'required|in_list[draft,open,closed,running,finished]',
-        'level'            => 'required|in_list[1,2,3,4]',
+        'ref_tournament_name_id' => 'required|integer',
+        'ref_game_id'            => 'required|integer',
+        'competition_type'       => 'required|in_list[solo,team]',
+        'ref_level_id'           => 'required|integer',
+        'status'                 => 'required|in_list[draft,open,closed,running,finished]',
+        'ref_format_id'          => 'permit_empty|integer',
+        'max_teams'              => 'permit_empty|in_list[4,8,16,32,64,128]',
     ];
+
+    public function getTournamentsWithRefs($status = null)
+    {
+        $builder = $this->select('tournaments.*, 
+            ref_tournament_names.tmn_name as name, 
+            ref_games.game_name as game_name,
+            ref_games.active_players,
+            ref_games.substitute_players,
+            ref_levels.level_name as level, 
+            ref_formats.formats_name as format')
+            ->join('ref_tournament_names', 'ref_tournament_names.tmn_id = tournaments.ref_tournament_name_id', 'left')
+            ->join('ref_games', 'ref_games.game_id = tournaments.ref_game_id', 'left')
+            ->join('ref_levels', 'ref_levels.level_id = tournaments.ref_level_id', 'left')
+            ->join('ref_formats', 'ref_formats.formats_id = tournaments.ref_format_id', 'left');
+
+        if ($status) {
+            $builder->where('tournaments.status', $status);
+        }
+
+        return $builder->findAll();
+    }
+
+    public function getTournamentWithRefs($id)
+    {
+        return $this->select('tournaments.*, 
+            ref_tournament_names.tmn_name as name, 
+            ref_games.game_name as game_name,
+            ref_games.active_players,
+            ref_games.substitute_players,
+            ref_levels.level_name as level, 
+            ref_formats.formats_name as format')
+            ->join('ref_tournament_names', 'ref_tournament_names.tmn_id = tournaments.ref_tournament_name_id', 'left')
+            ->join('ref_games', 'ref_games.game_id = tournaments.ref_game_id', 'left')
+            ->join('ref_levels', 'ref_levels.level_id = tournaments.ref_level_id', 'left')
+            ->join('ref_formats', 'ref_formats.formats_id = tournaments.ref_format_id', 'left')
+            ->where('tournaments.Tournament_id', $id)
+            ->first();
+    }
 }
