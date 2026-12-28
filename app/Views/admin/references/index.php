@@ -90,10 +90,12 @@
                                         <td class="text-center">
                                             <div class="d-flex justify-content-center" style="gap: 5px;">
                                                 <button class="btn btn-primary btn-xs" type="button" data-bs-toggle="collapse" data-bs-target="#edit-<?= $item[$pkField] ?>"><i class="fa fa-pen"></i> แก้ไข</button>
+                                                <?php if (session('role') === 'admin'): ?>
                                                 <form action="<?= site_url('adminz/references/' . $currentTable . '/delete/' . $item[$pkField]) ?>" method="post" class="m-0" onsubmit="return confirm('ยืนยันการลบข้อมูลนี้หรือไม่?');">
                                                     <?= csrf_field() ?>
                                                     <button type="submit" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i> ลบ</button>
                                                 </form>
+                                                <?php endif ?>
                                             </div>
                                         </td>
                                     </tr>

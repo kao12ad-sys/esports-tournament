@@ -24,7 +24,10 @@ class AuthFilter implements FilterInterface
         if ($arguments !== null && $arguments !== []) {
             $allowed = array_map('trim', $arguments);
             if (! in_array($session->get('role'), $allowed, true)) {
-                return redirect()->to('/member')->with('error', 'บัญชีนี้ไม่มีสิทธิ์เข้าถึงหน้านี้');
+                // ส่งผู้ดูแลกลับฝั่งของตัวเอง ถ้าส่งไป /member จะวนซ้ำไม่จบ
+                $home = in_array($session->get('role'), ['admin', 'staff'], true) ? '/adminz' : '/member';
+
+                return redirect()->to($home)->with('error', 'บัญชีนี้ไม่มีสิทธิ์เข้าถึงหน้านี้');
             }
         }
 

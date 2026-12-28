@@ -1,0 +1,63 @@
+/* ส่วนปรับการใช้งานของหน้า admin และสมาชิก ทับบนธีมใน templates/source */
+.page-logo a { display: flex; align-items: center; gap: 8px; }
+.page-logo .brand-icon { font-size: 20px; color: #6673fc; }
+.ui-avatar { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #6673fc; color: #fff; font-weight: 700; text-transform: uppercase; margin-right: 6px; }
+.sidemenu > li.menu-heading { padding: 16px 20px 6px; font-size: 12px; font-weight: 600; opacity: .55; }
+.sidemenu .menu-count { margin-left: auto; float: right; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: #f39c12; color: #fff; font-size: 11px; text-align: center; }
+
+/* อ่านง่ายและกดง่ายขึ้น */
+.page-content .table td, .page-content .table th { vertical-align: middle; padding: 12px 10px; }
+.page-content label { font-weight: 600; margin-bottom: 4px; }
+.page-content .form-control, .page-content .form-select { min-height: 40px; }
+.page-content form .row > [class*="col-"] { margin-bottom: 12px; }
+.page-content .table form .row > [class*="col-"] { margin-bottom: 6px; }
+.ui-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-actions form { margin: 0; }
+.ui-hint { font-size: 13px; opacity: .7; margin-bottom: 14px; }
+.ui-empty { text-align: center; padding: 28px !important; opacity: .6; }
+
+/* ฟอร์มเพิ่มข้อมูล พับไว้จนกว่าจะกด */
+.ui-collapse { margin-bottom: 20px; }
+.ui-collapse > summary { display: inline-flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; padding: 9px 18px; border-radius: 6px; background: #6673fc; color: #fff; font-weight: 600; margin-bottom: 12px; }
+.ui-collapse > summary::-webkit-details-marker { display: none; }
+.ui-collapse > summary::before { content: "+"; font-size: 18px; line-height: 1; }
+.ui-collapse[open] > summary::before { content: "\2212"; }
+
+.ui-section { font-size: 15px; font-weight: 700; margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(127,140,170,.3); }
+.ui-section:first-of-type { margin-top: 0; }
+
+a.stat-card { display: block; text-decoration: none; color: #fff; }
+.member-stat .stat-name { font-size: 13px; color: rgba(255,255,255,.9); }
+
+@media (max-width: 991px) {
+    .page-breadcrumb { display: none; }
+    .page-title-breadcrumb .page-title { font-size: 20px; }
+    .stat-card, .member-stat { padding: 16px; margin-bottom: 12px; }
+}
+@media (max-width: 575px) {
+    .row > .ui-half { flex: 0 0 50%; max-width: 50%; }
+}
+
+/* การ์ดฝั่งสมาชิกให้ตรงกับธีมมืด (เดิมพื้นขาวซ้อนตารางสีเข้ม) */
+[data-theme="dark"] .member-card { background: #2b2f3f; border-color: #3a4052; color: #d5d9e4; }
+[data-theme="dark"] .member-card h3, [data-theme="dark"] .member-card h4, [data-theme="dark"] .member-card h5, [data-theme="dark"] .member-card strong { color: #f2f4f8; }
+[data-theme="dark"] .tournament-mini { border-color: #3a4052; }
+
+/* จอเล็ก: แถบบนอยู่แถวเดียว และตารางเรียงเป็นการ์ด ไม่ต้องเลื่อนซ้ายขวา */
+@media (max-width: 991px) {
+    body .page-content .page-breadcrumb { display: none !important; }
+}
+@media (max-width: 767px) {
+    body .page-header.navbar .page-header-inner { display: flex !important; align-items: center; flex-wrap: nowrap; }
+    body .page-header.navbar .page-logo { flex: 1; width: auto !important; }
+    body .page-header.navbar .top-menu { width: auto !important; clear: none !important; background: transparent !important; }
+    body .page-header.navbar .menu-toggler.responsive-toggler { order: 3; float: none !important; margin: 0 12px !important; }
+
+    table.ui-stack thead { display: none; }
+    table.ui-stack, table.ui-stack tbody, table.ui-stack tr:not(.collapse), table.ui-stack td { display: block; width: 100%; }
+    table.ui-stack tr:not(.collapse) { border: 1px solid rgba(127,140,170,.35); border-radius: 8px; margin-bottom: 10px; padding: 4px 10px; }
+    .page-content table.ui-stack td { border: 0; padding: 6px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: right; }
+    table.ui-stack td[data-label]::before { content: attr(data-label); font-weight: 600; opacity: .65; text-align: left; }
+    table.ui-stack td:empty { display: none !important; }
+    table.ui-stack td[colspan] { display: block; text-align: left; }
+}

@@ -54,44 +54,9 @@
                     </div><!-- /.header-logo -->
                     <div class="header-menu-wrap">
                         <ul class="nav-menu">
-                            <li class="active"><a href="<?= site_url('/') ?>">Home</a>
-                                <ul>
-                                    <li><a href="<?= site_url('/') ?>">Home Default</a></li>
-                                    <li><a href="index-2.html">Home eSports</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="#">Tournament</a>
-                                <ul>
-                                    <li><a href="<?= site_url('tournaments') ?>">Upcoming Matches</a></li>
-                                    <li><a href="stream-schedule.html">Stream Schedule</a></li>
-                                    <li><a href="match-details.html">Match Details</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="#">Pages</a>
-                                <ul>
-                                    <li><a href="about.html">About Us</a></li>
-                                    <li><a href="our-gamers.html">Our Gamers</a></li>
-                                    <li><a href="sponsors.html">Sponsors</a></li>
-                                    <li><a href="faq-page.html">Help &amp; Faq's</a></li>
-                                    <li><a href="404.html">404 Error</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="shop.html">Shop</a>
-                                <ul>
-                                    <li><a href="shop.html">Shop Grid</a></li>
-                                    <li><a href="shop-details.html">Shop Details</a></li>
-                                    <li><a href="cart.html">Add to Cart Page</a></li>
-                                    <li><a href="checkout.html">Checkout Page</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="blog-grid.html">Blog</a>
-                                <ul>
-                                    <li><a href="blog-grid.html">Grid Layout</a></li>
-                                    <li><a href="blog-classic.html">Classic Layout</a></li>
-                                    <li><a href="blog-details.html">Blog Details</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="<?= site_url('login') ?>">Contact</a></li>
+                            <li class="active"><a href="<?= site_url('/') ?>">หน้าแรก</a></li>
+                            <li><a href="<?= site_url('tournaments') ?>">การแข่งขัน</a></li>
+                            <li><a href="<?= site_url('register') ?>">สมัครสมาชิก</a></li>
                         </ul>
                     </div><!-- /.header-menu-wrap -->
                     <div class="header-right">

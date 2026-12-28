@@ -63,16 +63,28 @@ class References extends BaseController
         ]);
     }
 
+    // กฎตรวจข้อมูลรายคอลัมน์ รับเฉพาะคอลัมน์ที่ประกาศไว้ใน $tables
+    protected $fieldRules = [
+        'tmn_name'           => 'required|max_length[150]',
+        'game_name'          => 'required|max_length[120]',
+        'active_players'     => 'required|is_natural_no_zero|less_than_equal_to[100]',
+        'substitute_players' => 'required|is_natural|less_than_equal_to[100]',
+        'name'               => 'required|max_length[50]',
+        'is_open'            => 'required|in_list[0,1]',
+        'level_name'         => 'required|max_length[100]',
+        'formats_name'       => 'required|max_length[100]',
+    ];
+
     public function store($tableName)
     {
         if (!array_key_exists($tableName, $this->tables)) {
             return redirect()->back()->with('error', 'ตารางไม่ถูกต้อง');
         }
 
-        $data = $this->request->getPost();
-        
-        // Remove csrf token from data
-        unset($data[csrf_token()]);
+        $data = $this->validatedData($tableName);
+        if ($data === null) {
+            return redirect()->back()->withInput()->with('error', implode('<br>', $this->validator->getErrors()));
+        }
 
         $db = \Config\Database::connect();
         $db->table($tableName)->insert($data);
@@ -86,8 +98,10 @@ class References extends BaseController
             return redirect()->back()->with('error', 'ตารางไม่ถูกต้อง');
         }
 
-        $data = $this->request->getPost();
-        unset($data[csrf_token()]);
+        $data = $this->validatedData($tableName);
+        if ($data === null) {
+            return redirect()->back()->with('error', implode('<br>', $this->validator->getErrors()));
+        }
 
         $pk = $this->pk_map[$tableName] ?? 'id';
         $db = \Config\Database::connect();
@@ -98,14 +112,47 @@ class References extends BaseController
 
     public function delete($tableName, $id)
     {
+        if (session('role') !== 'admin') {
+            return redirect()->back()->with('error', 'เฉพาะผู้ดูแลระบบเท่านั้นที่ลบข้อมูลได้');
+        }
+
         if (!array_key_exists($tableName, $this->tables)) {
             return redirect()->back()->with('error', 'ตารางไม่ถูกต้อง');
         }
 
         $pk = $this->pk_map[$tableName] ?? 'id';
         $db = \Config\Database::connect();
-        $db->table($tableName)->where($pk, $id)->delete();
+
+        try {
+            $deleted = $db->table($tableName)->where($pk, $id)->delete();
+        } catch (\CodeIgniter\Database\Exceptions\DatabaseException $e) {
+            $deleted = false;
+        }
+
+        if (! $deleted) {
+            return redirect()->back()->with('error', 'ลบไม่ได้ เพราะข้อมูลนี้ถูกใช้งานอยู่');
+        }
 
         return redirect()->back()->with('success', 'ลบข้อมูลสำเร็จเรียบร้อย');
+    }
+
+    private function validatedData(string $tableName): ?array
+    {
+        $fields = $this->tables[$tableName]['fields'];
+        $rules  = [];
+        foreach ($fields as $field => $label) {
+            $rules[$field] = ['label' => $label, 'rules' => $this->fieldRules[$field]];
+        }
+
+        if (! $this->validate($rules)) {
+            return null;
+        }
+
+        $data = [];
+        foreach ($fields as $field => $label) {
+            $data[$field] = trim((string) $this->request->getPost($field));
+        }
+
+        return $data;
     }
 }

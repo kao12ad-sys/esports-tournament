@@ -66,6 +66,7 @@
         /* ===== Theme Toggle ===== */
         #theme-switch { cursor: pointer; font-size: 16px; padding: 8px 12px; display: flex; align-items: center; }
     </style>
+    <link href="<?= base_url('assets/frontend/css/app-ui.css') ?>" rel="stylesheet" />
 </head>
 <body class="page-header-fixed sidemenu-closed-hidelogo page-content-white page-md header-white white-sidebar-color logo-white">
 
@@ -76,21 +77,13 @@
         <div class="page-header-inner">
             <div class="page-logo">
                 <a href="<?= site_url('adminz') ?>">
-                    <img class="logo-icon" src="<?= base_url('templates/source/assets/img/logo.png') ?>" alt="logo" height="35">
+                    <i class="fas fa-gamepad brand-icon"></i>
                     <span class="logo-default">ESPORTS</span>
                 </a>
             </div>
             <ul class="nav navbar-nav navbar-left in">
                 <li><a href="#" class="menu-toggler sidebar-toggler"><i data-feather="menu"></i></a></li>
             </ul>
-            <form class="search-form-opened" action="<?= site_url('adminz/tournaments') ?>" method="GET">
-                <div class="input-group">
-                    <input type="text" class="form-control" placeholder="ค้นหาข้อมูล..." name="q">
-                    <span class="input-group-btn">
-                        <button class="btn submit" type="submit"><i class="icon-magnifier"></i></button>
-                    </span>
-                </div>
-            </form>
             <a class="menu-toggler responsive-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"><span></span></a>
             <div class="top-menu">
                 <ul class="nav navbar-nav pull-right">
@@ -100,15 +93,15 @@
                             <i class="fas fa-moon" id="theme-icon"></i>
                         </a>
                     </li>
-                    <li><a class="fullscreen-btn"><i data-feather="maximize"></i></a></li>
                     <!-- User Dropdown -->
                     <li class="dropdown dropdown-user">
                         <a class="dropdown-toggle" data-bs-toggle="dropdown">
-                            <img alt="" class="img-circle" src="<?= base_url('templates/source/assets/img/dp.jpg') ?>" />
+                            <span class="ui-avatar"><?= esc(mb_substr(session('username') ?? '?', 0, 1)) ?></span>
                             <span class="username username-hide-on-mobile"><?= esc(session('username') ?? 'Admin') ?></span>
                             <i class="fa fa-angle-down"></i>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-default">
+                            <li class="dropdown-header"><?= esc(ui_label(session('role'))) ?></li>
                             <li><a href="<?= site_url('/') ?>"><i class="icon-globe"></i> หน้าเว็บไซต์</a></li>
                             <li class="divider"></li>
                             <li><a href="<?= site_url('adminz/logout') ?>"><i class="icon-logout"></i> ออกจากระบบ</a></li>
@@ -126,62 +119,47 @@
         <div class="sidebar-container">
             <div class="sidemenu-container navbar-collapse collapse fixed-menu">
                 <div class="left-sidemenu">
-                    <ul class="sidemenu page-header-fixed slimscroll-style" data-keep-expanded="false" data-auto-scroll="true" data-slide-speed="200" style="padding-top:20px">
+                    <ul class="sidemenu page-header-fixed slimscroll-style" data-keep-expanded="false" data-auto-scroll="true" data-slide-speed="200" style="padding-top:8px">
                         <li class="sidebar-toggler-wrapper hide"><div class="sidebar-toggler"><span></span></div></li>
-                        <li class="sidebar-user-panel">
-                            <div class="sidebar-user">
-                                <div class="sidebar-user-picture"><img alt="image" src="<?= base_url('templates/source/assets/img/dp.jpg') ?>"></div>
-                                <div class="sidebar-user-details">
-                                    <div class="user-name"><?= esc(session('username') ?? 'Admin') ?></div>
-                                    <div class="user-role">ผู้ดูแลระบบ</div>
-                                </div>
-                            </div>
-                        </li>
                         <?php
-                            $current_url = current_url();
-                            $menuItems = [
-                                ['url' => site_url('adminz'),                        'icon' => 'airplay',     'label' => 'Dashboard'],
-                                ['url' => site_url('adminz/tournaments'),            'icon' => 'award',       'label' => 'จัดการการแข่งขัน'],
-                                ['url' => site_url('adminz/tournaments/new'),        'icon' => 'plus-square', 'label' => 'เพิ่มการแข่งขัน'],
-                                ['url' => site_url('adminz/teams'),                  'icon' => 'shield',      'label' => 'จัดการข้อมูลทีม'],
-                                ['url' => site_url('adminz/registrations'),          'icon' => 'clipboard',   'label' => 'ผู้สมัครแข่งขัน'],
-                                ['url' => site_url('adminz/schedules'),              'icon' => 'calendar',    'label' => 'ตารางแข่งขัน'],
-                                ['url' => site_url('adminz/people?role=team_manager'), 'icon' => 'briefcase', 'label' => 'ผู้จัดการทีม'],
-                                ['url' => site_url('adminz/people?role=athletes'),   'icon' => 'users',       'label' => 'นักกีฬา'],
-                                ['url' => site_url('adminz/reports'),                'icon' => 'bar-chart-2', 'label' => 'รายงาน'],
-                                ['url' => site_url('adminz/references'),             'icon' => 'settings',    'label' => 'ตั้งค่าตารางอ้างอิง'],
+                            $menu = [
+                                ''          => [['adminz', 'airplay', 'ภาพรวม']],
+                                'การแข่งขัน' => [
+                                    ['adminz/tournaments', 'award', 'รายการแข่งขัน'],
+                                    ['adminz/registrations', 'clipboard', 'ใบสมัคร'],
+                                    ['adminz/schedules', 'calendar', 'ตารางและสายแข่ง'],
+                                ],
+                                'ทีมและสมาชิก' => [
+                                    ['adminz/teams', 'shield', 'ทีม'],
+                                    ['adminz/people?role=team_manager', 'briefcase', 'ผู้จัดการทีม'],
+                                    ['adminz/people?role=athletes', 'users', 'นักกีฬา'],
+                                ],
+                                'ระบบ' => [
+                                    ['adminz/reports', 'bar-chart-2', 'รายงาน'],
+                                    ['adminz/references', 'settings', 'ข้อมูลอ้างอิง'],
+                                ],
                             ];
+                            $path = trim(uri_string(), '/');
+                            $role = (string) service('request')->getGet('role');
+                            $pendingCount = (new \App\Models\RegistrationModel())->where('status', 'pending')->countAllResults();
                         ?>
-                        <?php
-                            $full_current_url = $current_url;
-                            if (!empty($_SERVER['QUERY_STRING'])) {
-                                $full_current_url .= '?' . $_SERVER['QUERY_STRING'];
-                            }
-                            
-                            $bestMatchIndex = -1;
-                            $maxMatchLength = 0;
-                            foreach ($menuItems as $index => $item) {
-                                // For the exact match of dashboard
-                                if ($item['url'] === site_url('adminz') && $full_current_url !== site_url('adminz')) {
-                                    continue;
-                                }
-                                
-                                if (strpos($full_current_url, $item['url']) !== false) {
-                                    if (strlen($item['url']) > $maxMatchLength) {
-                                        $maxMatchLength = strlen($item['url']);
-                                        $bestMatchIndex = $index;
-                                    }
-                                }
-                            }
-                        ?>
-                        <?php foreach ($menuItems as $index => $item): ?>
-                            <?php $active = ($index === $bestMatchIndex) ? 'active' : ''; ?>
-                            <li class="nav-item <?= $active ?>">
-                                <a href="<?= esc($item['url'], 'attr') ?>" class="nav-link">
-                                    <i data-feather="<?= esc($item['icon'], 'attr') ?>"></i>
-                                    <span class="title"><?= esc($item['label']) ?></span>
-                                </a>
-                            </li>
+                        <?php foreach ($menu as $heading => $items): ?>
+                            <?php if ($heading !== ''): ?><li class="menu-heading"><?= esc($heading) ?></li><?php endif ?>
+                            <?php foreach ($items as [$url, $icon, $label]): ?>
+                                <?php
+                                    [$target, $query] = array_pad(explode('?role=', $url), 2, null);
+                                    $active = $target === 'adminz'
+                                        ? $path === 'adminz'
+                                        : (str_starts_with($path, $target) && ($query === null || $query === $role));
+                                ?>
+                                <li class="nav-item <?= $active ? 'active' : '' ?>">
+                                    <a href="<?= esc(site_url($url), 'attr') ?>" class="nav-link">
+                                        <i data-feather="<?= esc($icon, 'attr') ?>"></i>
+                                        <span class="title"><?= esc($label) ?></span>
+                                        <?php if ($url === 'adminz/registrations' && $pendingCount): ?><span class="menu-count" title="รอตรวจสอบ"><?= $pendingCount ?></span><?php endif ?>
+                                    </a>
+                                </li>
+                            <?php endforeach ?>
                         <?php endforeach ?>
                     </ul>
                 </div>
@@ -247,6 +225,7 @@
 <?php if (isset($scripts)): ?>
     <?= $scripts ?>
 <?php endif ?>
+<script src="<?= base_url('assets/frontend/js/app-ui.js') ?>"></script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

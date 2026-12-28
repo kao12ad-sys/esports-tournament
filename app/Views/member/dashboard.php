@@ -48,55 +48,17 @@
 </div>
 
 <div class="row">
-    <div class="col-lg-3 col-md-6">
-        <div class="member-stat bg-member-blue"><div class="value"><?= esc(count($members)) ?></div><div class="label">สมาชิกในทีม</div><i class="fa fa-users icon"></i></div>
+    <div class="col-lg-3 col-6 ui-half">
+        <div class="member-stat bg-member-blue"><div class="value"><?= esc(count($members)) ?></div><div class="stat-name">สมาชิกในทีม</div><i class="fa fa-users icon"></i></div>
     </div>
-    <div class="col-lg-3 col-md-6">
-        <div class="member-stat bg-member-purple"><div class="value"><?= esc($registrationTotal) ?></div><div class="label">รายการที่เข้าร่วม</div><i class="fa fa-trophy icon"></i></div>
+    <div class="col-lg-3 col-6 ui-half">
+        <div class="member-stat bg-member-purple"><div class="value"><?= esc($registrationTotal) ?></div><div class="stat-name">รายการที่เข้าร่วม</div><i class="fa fa-trophy icon"></i></div>
     </div>
-    <div class="col-lg-3 col-md-6">
-        <div class="member-stat bg-member-green"><div class="value"><?= esc($statusCounts['approved']) ?></div><div class="label">อนุมัติแล้ว</div><i class="fa fa-circle-check icon"></i></div>
+    <div class="col-lg-3 col-6 ui-half">
+        <div class="member-stat bg-member-green"><div class="value"><?= esc($statusCounts['approved']) ?></div><div class="stat-name">อนุมัติแล้ว</div><i class="fa fa-circle-check icon"></i></div>
     </div>
-    <div class="col-lg-3 col-md-6">
-        <div class="member-stat bg-member-orange"><div class="value"><?= esc(count($schedules)) ?></div><div class="label">แมตช์ที่เกี่ยวข้อง</div><i class="fa fa-calendar-days icon"></i></div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-lg-8">
-        <div class="member-card">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div>
-                    <div class="member-label">ภาพรวมสมาชิก</div>
-                    <h4>ข้อมูลการแข่งขันของคุณ</h4>
-                </div>
-                <span class="status-pill"><?= esc($age) ?></span>
-            </div>
-            <p class="text-muted mb-4"><?= esc($profile['description'] ?? 'เพิ่มคำอธิบายตัวเองเพื่อให้ทีมและผู้จัดการแข่งขันเข้าใจประสบการณ์และบทบาทของคุณได้ชัดเจนขึ้น') ?></p>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <div class="member-label">ทีมปัจจุบัน</div>
-                    <strong><?= esc($teamName) ?></strong> <span class="badge badge-warning" style="font-size: 10px;">Level <?= esc($team['ref_level_id'] ?? 1) ?></span>
-                    <p class="text-muted mb-0"><?= esc($team['teams_description'] ?? 'ยังไม่มีคำอธิบายทีม') ?></p>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <div class="member-label">บทบาทในระบบ</div>
-                    <strong><?= esc($roleLabel) ?></strong>
-                    <p class="text-muted mb-0">สิทธิ์การใช้งานเป็นไปตามบทบาทที่ admin กำหนด</p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-lg-4">
-        <div class="member-card">
-            <h5>เมนูลัด</h5>
-            <div class="quick-actions mt-3">
-                <a class="btn default-btn" href="<?= site_url('member/tournaments') ?>"><i class="fa fa-trophy me-2"></i> <?= ($canRegisterTournament ?? false) ? 'สมัครแข่งขัน' : 'ตรวจสอบการแข่งขัน' ?></a>
-                <a class="btn btn-outline-primary" href="<?= site_url('member/profile') ?>"><i class="fa fa-user me-2"></i> แก้ไขโปรไฟล์</a>
-                <a class="btn btn-outline-primary" href="<?= site_url('member/team') ?>"><i class="fa fa-users me-2"></i> ดูข้อมูลทีม</a>
-                <a class="btn btn-outline-primary" href="<?= site_url('member/reports') ?>"><i class="fa fa-chart-column me-2"></i> ดูรายงาน</a>
-            </div>
-        </div>
+    <div class="col-lg-3 col-6 ui-half">
+        <div class="member-stat bg-member-orange"><div class="value"><?= esc(count($schedules)) ?></div><div class="stat-name">แมตช์ที่เกี่ยวข้อง</div><i class="fa fa-calendar-days icon"></i></div>
     </div>
 </div>
 
@@ -177,8 +139,8 @@
                         <tr>
                             <td><?= esc($schedule['tournament_name']) ?></td>
                             <td><?= esc(($schedule['team_a'] ?? '-') . ' vs ' . ($schedule['team_b'] ?? '-')) ?></td>
-                            <td><?= esc($schedule['scheduled_at'] ?: '-') ?></td>
-                            <td><?= esc($schedule['status']) ?></td>
+                            <td><?= esc(ui_datetime($schedule['scheduled_at'])) ?></td>
+                            <td><span class="status-pill"><?= esc(ui_label($schedule['status'])) ?></span></td>
                         </tr>
                     <?php endforeach ?>
                     </tbody>

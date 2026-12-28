@@ -1,44 +1,22 @@
 <?= $this->extend('layouts/public') ?>
 <?= $this->section('content') ?>
-<?php
-    $selectedRole = old('login_role', 'member');
-    $roles = [
-        'member'  => ['label' => 'Member',  'hint' => 'นักกีฬาทั่วไปหรือนักกีฬาอาชีพ'],
-        'manager' => ['label' => 'Manager', 'hint' => 'ผู้จัดการทีม แก้ไขรายละเอียดทีมได้'],
-        'coach'   => ['label' => 'Coach',   'hint' => 'ผู้ฝึกสอน ดูข้อมูลทีมและรายงานการแข่งขัน'],
-    ];
-?>
-
 <section class="login-shell">
     <div class="login-intro">
         <div>
             <div class="muted mb-2">National Esports Tournament Platform</div>
-            <h1>เข้าสู่ระบบตามบทบาทที่ได้รับ</h1>
-            <p>เลือกประเภทผู้ใช้งานก่อนเข้าสู่ระบบ เพื่อพาไปยังพื้นที่ทำงานที่ถูกต้องและจำกัดสิทธิ์ตาม role ของบัญชี</p>
+            <h1>ยินดีต้อนรับ</h1>
+            <p>นักกีฬา ผู้จัดการทีม และผู้ฝึกสอน เข้าสู่ระบบได้จากหน้านี้</p>
         </div>
     </div>
 
     <form method="post" action="<?= site_url('login') ?>" class="login-panel">
         <?= csrf_field() ?>
-        <h3 class="text-white mb-2">Login</h3>
-        <p class="muted">กรุณาเลือกประเภทบัญชีให้ตรงกับ role ที่ admin กำหนด</p>
+        <h3 class="text-white mb-3">เข้าสู่ระบบ</h3>
 
         <?php if (session('error')): ?><div class="alert alert-danger"><?= session('error') ?></div><?php endif ?>
         <?php if (session('success')): ?><div class="alert alert-success"><?= session('success') ?></div><?php endif ?>
 
-        <div class="role-grid">
-            <?php foreach ($roles as $value => $item): ?>
-                <label class="role-option">
-                    <input type="radio" name="login_role" value="<?= esc($value, 'attr') ?>" <?= $selectedRole === $value ? 'checked' : '' ?>>
-                    <span class="role-card">
-                        <strong><?= esc($item['label']) ?></strong>
-                        <span><?= esc($item['hint']) ?></span>
-                    </span>
-                </label>
-            <?php endforeach ?>
-        </div>
-
-        <label>Username หรือ Email</label>
+        <label>ชื่อผู้ใช้ หรืออีเมล</label>
         <input class="form-control mb-3" type="text" name="login" value="<?= esc(old('login')) ?>" required autocomplete="username">
 
         <label>รหัสผ่าน</label>
