@@ -47,7 +47,6 @@
                                 <button class="btn btn-round btn-primary" name="signin" id="signin" type="submit">Login</button>
                             </div>
                         </form>
-                        <p class="mt-3">admin หรือ admin@example.test / Password@123</p>
                     </div>
                 </div>
             </div>

@@ -63,9 +63,6 @@
         <div class="member-card">
             <h5>สิทธิ์ผู้จัดการทีม</h5>
             <p class="text-muted mb-3">บัญชี role `team_manager` สามารถสร้างทีมเมื่อยังไม่มีทีม และแก้ไขชื่อทีม ตัวย่อ คำอธิบาย และช่องทางติดต่อทีมได้</p>
-            <div class="member-label">บัญชีตัวอย่าง</div>
-            <strong>manager@example.test</strong>
-            <p class="text-muted mb-0">Password@123</p>
         </div>
     </div>
 </div>

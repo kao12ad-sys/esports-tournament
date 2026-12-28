@@ -126,9 +126,12 @@ class Auth extends BaseController
 
     public function logout()
     {
+        // กลับไปหน้า login ของฝั่งที่กดออกจากระบบ
+        $loginUrl = str_starts_with(uri_string(), 'adminz') ? '/adminz/login' : '/login';
+
         session()->destroy();
 
-        return redirect()->to('/login')->with('success', 'ออกจากระบบเรียบร้อย');
+        return redirect()->to($loginUrl)->with('success', 'ออกจากระบบเรียบร้อย');
     }
 
     private function startUserSession(array $user, ?string $effectiveRole = null): void
@@ -165,6 +168,10 @@ class Auth extends BaseController
     {
         if ($loginRole === 'member') {
             return in_array($role, ['amateur_athlete', 'pro_athlete'], true);
+        }
+
+        if ($loginRole === 'manager') {
+            return in_array($role, ['team_manager', 'manager_level_2'], true);
         }
 
         return $role === $this->roleForLoginType($loginRole);
