@@ -87,7 +87,7 @@
                     <?php foreach ($registrations as $item): ?>
                         <tr>
                             <td><?= esc($item['tournament_name']) ?></td>
-                            <td><?= esc($item['team_name'] ?: ($item['player_name'] ?? '-')) ?></td>
+                            <td><?= esc(($item['player_name'] ?? null) ?: ($item['team_name'] ?? '-')) ?></td>
                             <td>
                                 <?php if ($item['status'] === 'approved'): ?>
                                     <span class="badge badge-success">อนุมัติแล้ว</span>

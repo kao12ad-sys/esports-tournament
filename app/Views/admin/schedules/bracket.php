@@ -94,24 +94,23 @@
                 <h5 class="text-center text-muted mb-4"><?= esc($round[0]['round_name']) ?></h5>
                 <?php foreach ($round as $match): ?>
                     <?php
-                        // Competition Type
-                        $isTeam = $tournament['competition_type'] === 'team';
-                        
-                        $teamAName = $match['team_a_id'] === null ? 'Bye' : ($isTeam ? $match['team_a_name'] : $match['user_a_name']);
-                        $teamBName = $match['team_b_id'] === null ? 'Bye' : ($isTeam ? $match['team_b_name'] : $match['user_b_name']);
-                        
+                        // รอบแรกช่องว่างคือ bye ส่วนรอบถัดไปคือยังรอผู้ชนะ
+                        $emptyLabel = $rIdx === 0 ? 'Bye' : 'TBD';
+                        $teamAName = $match['side_a_id'] === null ? $emptyLabel : $match['side_a_name'];
+                        $teamBName = $match['side_b_id'] === null ? $emptyLabel : $match['side_b_name'];
+
                         $isFinished = $match['status'] === 'finished';
-                        $winnerId = $match['winner_team_id'];
-                        
+                        $winnerId = $match['winner_id'];
+
                         $teamAClass = '';
                         $teamBClass = '';
-                        
-                        if ($match['team_a_id'] === null) $teamAClass = 'bye';
-                        if ($match['team_b_id'] === null) $teamBClass = 'bye';
-                        
+
+                        if ($match['side_a_id'] === null) $teamAClass = 'bye';
+                        if ($match['side_b_id'] === null) $teamBClass = 'bye';
+
                         if ($isFinished && $winnerId) {
-                            if ($winnerId == $match['team_a_id']) { $teamAClass .= ' winner'; $teamBClass .= ' loser'; }
-                            if ($winnerId == $match['team_b_id']) { $teamBClass .= ' winner'; $teamAClass .= ' loser'; }
+                            if ($winnerId == $match['side_a_id']) { $teamAClass .= ' winner'; $teamBClass .= ' loser'; }
+                            if ($winnerId == $match['side_b_id']) { $teamBClass .= ' winner'; $teamAClass .= ' loser'; }
                         }
                     ?>
                     <div class="match" onclick="editMatch(<?= htmlspecialchars(json_encode($match)) ?>)">
@@ -159,7 +158,7 @@
                     </div>
                     <div class="mb-3">
                         <label>ผู้ชนะ</label>
-                        <select class="form-select" name="winner_team_id" id="f_winner">
+                        <select class="form-select" name="winner_id" id="f_winner">
                             <option value="">-- ยังไม่จบการแข่งขัน --</option>
                             <option value="a" id="opt_a">Team A</option>
                             <option value="b" id="opt_b">Team B</option>
@@ -168,8 +167,10 @@
                     <div class="mb-3">
                         <label>สถานะ</label>
                         <select class="form-select" name="status" id="f_status">
-                            <option value="pending">รอแข่งขัน (Pending)</option>
-                            <option value="finished">แข่งจบแล้ว (Finished)</option>
+                            <option value="scheduled">รอแข่งขัน</option>
+                            <option value="live">กำลังแข่ง</option>
+                            <option value="finished">แข่งจบแล้ว</option>
+                            <option value="cancelled">ยกเลิก</option>
                         </select>
                     </div>
                 </div>
@@ -183,11 +184,9 @@
 </div>
 
 <script>
-const isTeam = <?= $tournament['competition_type'] === 'team' ? 'true' : 'false' ?>;
-
 function editMatch(match) {
     // ถ้า match ยังไม่มีทีมลงแข่งครบ ห้ามกรอก
-    if (!match.team_a_id || !match.team_b_id) {
+    if (!match.side_a_id || !match.side_b_id) {
         alert('แมตช์นี้ยังรอผู้ชนะจากรอบก่อนหน้า');
         return;
     }
@@ -195,8 +194,8 @@ function editMatch(match) {
     const form = document.getElementById('matchForm');
     form.action = '<?= site_url("adminz/schedules/") ?>' + match.id;
     
-    const teamAName = isTeam ? match.team_a_name : match.user_a_name;
-    const teamBName = isTeam ? match.team_b_name : match.user_b_name;
+    const teamAName = match.side_a_name;
+    const teamBName = match.side_b_name;
 
     document.getElementById('t_a_name').innerText = teamAName;
     document.getElementById('t_b_name').innerText = teamBName;
@@ -204,14 +203,14 @@ function editMatch(match) {
     document.getElementById('f_score_b').value = match.score_b;
     
     const optA = document.getElementById('opt_a');
-    optA.value = match.team_a_id;
+    optA.value = match.side_a_id;
     optA.innerText = teamAName;
     
     const optB = document.getElementById('opt_b');
-    optB.value = match.team_b_id;
+    optB.value = match.side_b_id;
     optB.innerText = teamBName;
     
-    document.getElementById('f_winner').value = match.winner_team_id || '';
+    document.getElementById('f_winner').value = match.winner_id || '';
     document.getElementById('f_status').value = match.status;
 
     new bootstrap.Modal(document.getElementById('matchModal')).show();

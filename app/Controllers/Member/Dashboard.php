@@ -44,12 +44,15 @@ class Dashboard extends BaseController
         $schedules = [];
         if ($teamId) {
             $schedules = $scheduleModel
-                ->select('match_schedules.*, ref_tournament_names.tmn_name AS tournament_name, a.teams_name AS team_a, b.teams_name AS team_b')
+                ->select('match_schedules.*, ref_tournament_names.tmn_name AS tournament_name')
+                ->select('COALESCE(a.teams_name, pa.username) AS team_a, COALESCE(b.teams_name, pb.username) AS team_b', false)
                 ->join('tournaments', 'tournaments.Tournament_id = match_schedules.tournament_id')
                 ->join('ref_tournament_names', 'ref_tournament_names.tmn_id = tournaments.ref_tournament_name_id', 'left')
                 ->join('teams a', 'a.teams_id = match_schedules.team_a_id', 'left')
                 ->join('teams b', 'b.teams_id = match_schedules.team_b_id', 'left')
-                ->groupStart()->where('team_a_id', $teamId)->orWhere('team_b_id', $teamId)->groupEnd()
+                ->join('users pa', 'pa.id = match_schedules.player_a_id', 'left')
+                ->join('users pb', 'pb.id = match_schedules.player_b_id', 'left')
+                ->groupStart()->where('team_a_id', $teamId)->orWhere('team_b_id', $teamId)->orWhere('player_a_id', $userId)->orWhere('player_b_id', $userId)->groupEnd()
                 ->orderBy('scheduled_at', 'ASC')
                 ->findAll(5);
         }

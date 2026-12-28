@@ -20,7 +20,7 @@
                     <td><?= esc($item['game_name'] ?: '-') ?></td>
                     <td>
                         <a href="<?= site_url('adminz/registrations/' . $item['registrations_id']) ?>" class="text-decoration-none">
-                            <i class="fa fa-search"></i> <?= esc($item['team_name'] ?: ($item['player_name'] ?? '-')) ?>
+                            <i class="fa fa-search"></i> <?= esc(($item['player_name'] ?? null) ?: ($item['team_name'] ?? '-')) ?>
                         </a>
                     </td>
                     <td>
