@@ -79,6 +79,7 @@
         /* ===== Theme Toggle ===== */
         #theme-switch { cursor: pointer; font-size: 16px; padding: 8px 12px; display: flex; align-items: center; }
     </style>
+    <link href="<?= base_url('assets/frontend/css/app-ui.css') ?>" rel="stylesheet" />
 </head>
 <body class="page-header-fixed sidemenu-closed-hidelogo page-content-white page-md header-white white-sidebar-color logo-white">
 <div class="page-wrapper">
@@ -88,19 +89,13 @@
         <div class="page-header-inner">
             <div class="page-logo">
                 <a href="<?= site_url('member') ?>">
-                    <img class="logo-icon" src="<?= base_url('templates/source/assets/img/logo.png') ?>" alt="logo" height="35">
+                    <i class="fas fa-gamepad brand-icon"></i>
                     <span class="logo-default">MEMBER</span>
                 </a>
             </div>
             <ul class="nav navbar-nav navbar-left in">
                 <li><a href="#" class="menu-toggler sidebar-toggler"><i data-feather="menu"></i></a></li>
             </ul>
-            <form class="search-form-opened" action="<?= site_url('member/tournaments') ?>" method="GET">
-                <div class="input-group">
-                    <input type="text" class="form-control" placeholder="ค้นหาการแข่งขัน..." name="q">
-                    <span class="input-group-btn"><button class="btn submit" type="submit"><i class="icon-magnifier"></i></button></span>
-                </div>
-            </form>
             <a class="menu-toggler responsive-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"><span></span></a>
             <div class="top-menu">
                 <ul class="nav navbar-nav pull-right">
@@ -110,15 +105,15 @@
                             <i class="fas fa-moon" id="theme-icon"></i>
                         </a>
                     </li>
-                    <li><a class="fullscreen-btn"><i data-feather="maximize"></i></a></li>
                     <!-- User Dropdown -->
                     <li class="dropdown dropdown-user">
                         <a class="dropdown-toggle" data-bs-toggle="dropdown">
-                            <img alt="" class="img-circle" src="<?= base_url('templates/source/assets/img/dp.jpg') ?>" />
+                            <span class="ui-avatar"><?= esc(mb_substr(session('username') ?? '?', 0, 1)) ?></span>
                             <span class="username username-hide-on-mobile"><?= esc(session('username') ?? 'Member') ?></span>
                             <i class="fa fa-angle-down"></i>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-default">
+                            <li class="dropdown-header"><?= esc(ui_label(session('role'))) ?></li>
                             <li><a href="<?= site_url('/') ?>"><i class="icon-globe"></i> หน้าเว็บไซต์</a></li>
                             <li><a href="<?= site_url('member/profile') ?>"><i class="icon-user"></i> โปรไฟล์</a></li>
                             <li class="divider"></li>
@@ -137,25 +132,16 @@
         <div class="sidebar-container">
             <div class="sidemenu-container navbar-collapse collapse fixed-menu">
                 <div class="left-sidemenu">
-                    <ul class="sidemenu page-header-fixed slimscroll-style" data-keep-expanded="false" data-auto-scroll="true" data-slide-speed="200" style="padding-top:20px">
+                    <ul class="sidemenu page-header-fixed slimscroll-style" data-keep-expanded="false" data-auto-scroll="true" data-slide-speed="200" style="padding-top:8px">
                         <li class="sidebar-toggler-wrapper hide"><div class="sidebar-toggler"><span></span></div></li>
-                        <li class="sidebar-user-panel">
-                            <div class="sidebar-user">
-                                <div class="sidebar-user-picture"><img alt="image" src="<?= base_url('templates/source/assets/img/dp.jpg') ?>"></div>
-                                <div class="sidebar-user-details">
-                                    <div class="user-name"><?= esc(session('username') ?? 'Member') ?></div>
-                                    <div class="user-role"><?= esc(session('role') ?? 'member') ?></div>
-                                </div>
-                            </div>
-                        </li>
                         <?php
                             $currentUrl = current_url();
                             $menuItems = [
-                                ['url' => site_url('member'),              'icon' => 'home',       'label' => 'Dashboard'],
+                                ['url' => site_url('member'),              'icon' => 'home',       'label' => 'หน้าแรก'],
                                 ['url' => site_url('member/profile'),      'icon' => 'user',       'label' => 'ข้อมูลส่วนตัว'],
                                 ['url' => site_url('member/team'),         'icon' => 'users',      'label' => 'ทีมของฉัน'],
-                                ['url' => site_url('member/tournaments'),  'icon' => 'award',      'label' => 'สมัครแข่งขัน'],
-                                ['url' => site_url('member/reports'),      'icon' => 'bar-chart-2','label' => 'รายงาน'],
+                                ['url' => site_url('member/tournaments'),  'icon' => 'award',      'label' => 'การแข่งขัน'],
+                                ['url' => site_url('member/reports'),      'icon' => 'bar-chart-2','label' => 'ผลและตารางแข่ง'],
                             ];
                         ?>
                         <?php foreach ($menuItems as $item): ?>
@@ -228,6 +214,7 @@
 <script src="<?= base_url('templates/source/assets/js/layout.js') ?>"></script>
 <script src="<?= base_url('templates/source/assets/plugins/material/material.min.js') ?>"></script>
 <script src="<?= base_url('templates/source/assets/js/theme-color.js') ?>"></script>
+<script src="<?= base_url('assets/frontend/js/app-ui.js') ?>"></script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

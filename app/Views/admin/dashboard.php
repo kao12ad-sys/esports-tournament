@@ -11,15 +11,23 @@
     ];
     $colors = ['bg-primary', 'bg-success', 'bg-purple', 'bg-warning', 'bg-danger', 'bg-info'];
     $i = 0;
+    $links = [
+        'การแข่งขันทั้งหมด' => 'adminz/tournaments',
+        'ทีมทั้งหมด' => 'adminz/teams',
+        'สมาชิกทั้งหมด' => 'adminz/people',
+        'ผู้สมัครแข่งขัน' => 'adminz/registrations',
+        'ตารางแข่งขัน' => 'adminz/schedules',
+        'รออนุมัติ' => 'adminz/registrations',
+    ];
 ?>
 <div class="row">
     <?php foreach ($counts as $label => $total): ?>
-        <div class="col-xl-2 col-md-4 col-sm-6 col-12">
-            <div class="stat-card <?= esc($colors[$i % count($colors)]) ?>">
+        <div class="col-xl-2 col-md-4 col-6 ui-half">
+            <a class="stat-card <?= esc($colors[$i % count($colors)]) ?>" href="<?= site_url($links[$label] ?? 'adminz') ?>">
                 <i class="<?= esc($icons[$label] ?? 'fas fa-chart-bar') ?> stat-icon"></i>
                 <div class="stat-value"><?= esc($total) ?></div>
                 <div class="stat-label"><?= esc($label) ?></div>
-            </div>
+            </a>
         </div>
         <?php $i++; ?>
     <?php endforeach ?>
@@ -56,7 +64,7 @@
                                 <?php elseif ($item['status'] === 'closed'): ?>
                                     <span class="badge badge-danger">ปิดรับสมัคร</span>
                                 <?php else: ?>
-                                    <span class="badge badge-info"><?= esc($item['status']) ?></span>
+                                    <span class="badge badge-info"><?= esc(ui_label($item['status'])) ?></span>
                                 <?php endif ?>
                             </td>
                         </tr>
@@ -137,10 +145,10 @@
                                 <span class="m-x-10">VS</span>
                                 <span class="badge badge-info"><?= esc($item['team_b'] ?? '-') ?></span>
                             </td>
-                            <td><i class="far fa-clock m-r-5"></i><?= esc($item['scheduled_at'] ?: '-') ?></td>
+                            <td><i class="far fa-clock m-r-5"></i><?= esc(ui_datetime($item['scheduled_at'])) ?></td>
                             <td><i class="fas fa-map-marker-alt m-r-5"></i><?= esc($item['venue'] ?: '-') ?></td>
                             <td>
-                                <span class="badge badge-outline-secondary"><?= esc($item['status']) ?></span>
+                                <span class="badge badge-outline-secondary"><?= esc(ui_label($item['status'])) ?></span>
                             </td>
                         </tr>
                     <?php endforeach ?>

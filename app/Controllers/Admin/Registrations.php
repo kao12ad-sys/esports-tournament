@@ -16,6 +16,7 @@ class Registrations extends BaseController
             ->join('ref_games', 'ref_games.game_id = tournaments.ref_game_id', 'left')
             ->join('teams', 'teams.teams_id = registrations.team_id', 'left')
             ->join('users', 'users.id = registrations.user_id', 'left')
+            ->orderBy("registrations.status = 'pending'", 'DESC', false)
             ->orderBy('registrations.registrations_id', 'DESC')
             ->findAll();
 

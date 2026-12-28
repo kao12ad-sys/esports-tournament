@@ -103,11 +103,27 @@ class Profile extends BaseController
         $profile = $model->where('user_id', $userId)->first();
         $team = $user['team_id'] ? $teamModel->find($user['team_id']) : null;
 
+        // ข้อมูลส่วนตัวเห็นได้เฉพาะเจ้าของ ผู้ดูแล และคนในทีมเดียวกัน
+        $canSeePrivate = (int) $user['id'] === (int) session('user_id')
+            || in_array(session('role'), ['admin', 'staff'], true);
+        if (! $canSeePrivate && $user['team_id']) {
+            // อ่านทีมปัจจุบันจากฐานข้อมูล เพราะค่าใน session อาจค้างหลังถูกนำออกจากทีม
+            $viewer = $userModel->find(session('user_id'));
+            $canSeePrivate = $viewer && (int) $viewer['team_id'] === (int) $user['team_id'];
+        }
+
+        if ($profile && ! $canSeePrivate) {
+            foreach (['birth_date', 'contact_channel', 'social_facebook', 'social_line', 'social_instagram', 'social_x'] as $field) {
+                $profile[$field] = null;
+            }
+        }
+
         return view('member/profile_view', [
             'title' => 'โปรไฟล์: ' . ($profile['display_name'] ?? $user['username']),
             'user' => $user,
             'profile' => $profile,
             'team' => $team,
+            'canSeePrivate' => $canSeePrivate,
         ]);
     }
 

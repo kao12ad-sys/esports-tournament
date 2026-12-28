@@ -36,16 +36,14 @@ class Auth extends BaseController
     {
         if ($this->request->getMethod() === 'POST') {
             $rules = [
-                'login_role' => 'required|in_list[member,manager,coach]',
                 'login' => 'required',
                 'password' => 'required|min_length[8]',
             ];
 
             if (! $this->validate($rules)) {
-                return redirect()->back()->withInput()->with('error', 'กรุณาเลือกประเภทผู้ใช้งาน และกรอกอีเมล/รหัสผ่านให้ถูกต้อง');
+                return redirect()->back()->withInput()->with('error', 'กรุณากรอกอีเมลและรหัสผ่านให้ถูกต้อง');
             }
 
-            $loginRole = (string) $this->request->getPost('login_role');
             $user = $this->findUserByLogin((string) $this->request->getPost('login'));
             if (! $user || $user['status'] !== 'active' || ! password_verify((string) $this->request->getPost('password'), $user['password_hash'])) {
                 return redirect()->back()->withInput()->with('error', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
@@ -53,10 +51,6 @@ class Auth extends BaseController
 
             if ($user['role'] === 'admin' || $user['role'] === 'staff') {
                 return redirect()->back()->withInput()->with('error', 'ผู้ดูแลระบบและเจ้าหน้าที่กรุณาเข้าสู่ระบบผ่านหน้า Admin Login');
-            }
-
-            if (! $this->roleMatchesLoginType($user['role'], $loginRole)) {
-                return redirect()->back()->withInput()->with('error', 'บัญชีนี้ไม่ตรงกับประเภทผู้ใช้งานที่เลือก');
             }
 
             $this->startUserSession($user);
@@ -162,30 +156,6 @@ class Auth extends BaseController
     private function roleLabel(string $role): string
     {
         return $this->memberRoleOptions()[$role] ?? $role;
-    }
-
-    private function roleMatchesLoginType(string $role, string $loginRole): bool
-    {
-        if ($loginRole === 'member') {
-            return in_array($role, ['amateur_athlete', 'pro_athlete'], true);
-        }
-
-        if ($loginRole === 'manager') {
-            return in_array($role, ['team_manager', 'manager_level_2'], true);
-        }
-
-        return $role === $this->roleForLoginType($loginRole);
-    }
-
-    private function roleForLoginType(string $loginRole): string
-    {
-        return [
-            'admin'   => 'admin',
-            'staff'   => 'staff',
-            'manager' => 'team_manager',
-            'coach'   => 'coach',
-            'member'  => 'amateur_athlete',
-        ][$loginRole] ?? 'amateur_athlete';
     }
 
     private function findUserByLogin(string $login): ?array

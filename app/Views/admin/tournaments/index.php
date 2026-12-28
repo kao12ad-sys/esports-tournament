@@ -46,10 +46,10 @@
                         <?php endif ?>
                     </td>
                     <td>
-                        <a href="<?= site_url('adminz/tournaments/' . $item['Tournament_id'] . '/edit') ?>" class="btn btn-xs btn-primary"><i class="fa fa-pencil"></i></a>
+                        <a href="<?= site_url('adminz/tournaments/' . $item['Tournament_id'] . '/edit') ?>" class="btn btn-xs btn-primary"><i class="fa fa-pencil"></i> แก้ไข</a>
                         <?php if ($canDelete): ?><form class="d-inline" method="post" action="<?= site_url('adminz/tournaments/' . $item['Tournament_id']) ?>">
                             <?= csrf_field() ?><input type="hidden" name="_method" value="DELETE">
-                            <button class="btn btn-xs btn-danger" onclick="return confirm('ยืนยันการลบรายการนี้?')"><i class="fa fa-trash"></i></button>
+                            <button class="btn btn-xs btn-danger" onclick="return confirm('ยืนยันการลบรายการนี้?')"><i class="fa fa-trash"></i> ลบ</button>
                         </form><?php endif ?>
                     </td>
                 </tr>

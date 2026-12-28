@@ -98,6 +98,10 @@ class Tournament extends BaseController
             return redirect()->back()->with('error', 'รายการนี้ยังไม่เปิด');
         }
 
+        if ($windowError = TournamentModel::registrationWindowError($tournament)) {
+            return redirect()->back()->with('error', $windowError);
+        }
+
         if ($tournament['max_teams']) {
             $regCount = (new \App\Models\RegistrationModel())
                 ->where('tournament_id', $id)
@@ -146,6 +150,10 @@ class Tournament extends BaseController
         $tournament = (new TournamentModel())->getTournamentWithRefs($id);
         if (! $tournament || ($tournament['ref_status_name'] ?? $tournament['status']) !== 'เปิด' && ($tournament['ref_status_name'] ?? $tournament['status']) !== 'open') {
             return redirect()->back()->with('error', 'รายการนี้ยังไม่เปิด');
+        }
+
+        if ($windowError = TournamentModel::registrationWindowError($tournament)) {
+            return redirect()->back()->with('error', $windowError);
         }
 
         if ($tournament['max_teams']) {
@@ -321,6 +329,10 @@ class Tournament extends BaseController
 
         if (! $reg) {
             return redirect()->back()->with('error', 'ไม่พบข้อมูลการสมัครที่จะยกเลิก');
+        }
+
+        if ($reg['status'] === 'approved') {
+            return redirect()->back()->with('error', 'ใบสมัครอนุมัติแล้ว ยกเลิกเองไม่ได้ กรุณาติดต่อผู้ดูแลการแข่งขัน');
         }
 
         $cancelReason = (string) $this->request->getPost('cancel_reason');

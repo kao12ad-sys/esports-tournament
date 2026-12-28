@@ -12,7 +12,7 @@ class Home extends BaseController
         // Fetch only open tournaments
         $data['tournaments'] = $tournamentModel->getTournamentsWithRefs('open');
         
-        $data['title'] = 'Galactic | eSports and Gaming HTML5 Template';
+        $data['title'] = 'National Esports Tournament';
         return view('public/home', $data);
     }
 

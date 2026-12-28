@@ -13,18 +13,15 @@
     <link rel="stylesheet" href="<?= base_url('templates/source/assets/css/pages/login.css') ?>">
     <link rel="shortcut icon" href="<?= base_url('templates/source/assets/img/favicon.ico') ?>" />
     <link href="<?= base_url('templates/source/assets/css/setting-panel.css') ?>" rel="stylesheet" type="text/css" />
+    <style>.sign-in .container{width:100%;max-width:440px}.signin-content{display:block}.signin-form{width:100%;margin:0;padding:40px 36px;text-align:center}.signin-form .form-title{font-size:28px}.signin-form .btn{width:100%}</style>
 </head>
 <body>
     <div class="main">
         <section class="sign-in">
             <div class="container">
                 <div class="signin-content">
-                    <div class="signin-image">
-                        <figure><img src="<?= base_url('templates/source/assets/img/pages/signin.jpg') ?>" alt="admin login"></figure>
-                        <a href="<?= site_url('/') ?>" class="signup-image-link">กลับหน้าเว็บไซต์</a>
-                    </div>
                     <div class="signin-form">
-                        <h2 class="form-title">Admin & Staff Login</h2>
+                        <h2 class="form-title">สำหรับผู้ดูแลระบบ</h2>
                         <?php if (session('error')): ?>
                             <div class="alert alert-danger"><?= esc(session('error')) ?></div>
                         <?php endif ?>
@@ -34,19 +31,16 @@
                         <form class="register-form" id="login-form" method="post" action="<?= site_url('adminz/login') ?>">
                             <?= csrf_field() ?>
                             <div class="form-group">
-                                <input name="login" type="text" placeholder="Username or Email" class="form-control input-height" value="<?= esc(old('login')) ?>" required />
+                                <input name="login" type="text" placeholder="ชื่อผู้ใช้ หรืออีเมล" autofocus class="form-control input-height" value="<?= esc(old('login')) ?>" required />
                             </div>
                             <div class="form-group">
-                                <input name="password" type="password" placeholder="Password" class="form-control input-height" minlength="8" required />
-                            </div>
-                            <div class="form-group">
-                                <input type="checkbox" name="remember-me" id="remember-me" class="agree-term" />
-                                <label for="remember-me" class="label-agree-term"><span><span></span></span>Remember me</label>
+                                <input name="password" type="password" placeholder="รหัสผ่าน" class="form-control input-height" minlength="8" required />
                             </div>
                             <div class="form-group form-button">
-                                <button class="btn btn-round btn-primary" name="signin" id="signin" type="submit">Login</button>
+                                <button class="btn btn-round btn-primary" name="signin" id="signin" type="submit">เข้าสู่ระบบ</button>
                             </div>
                         </form>
+                        <a href="<?= site_url('/') ?>" class="signup-image-link">กลับหน้าเว็บไซต์</a>
                     </div>
                 </div>
             </div>

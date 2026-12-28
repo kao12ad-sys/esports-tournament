@@ -2,17 +2,13 @@
 <?= $this->section('content') ?>
 <?php $canDelete = session('role') !== 'staff'; ?>
 
-<div class="admin-meta-menu mb-3">
-    <a class="btn btn-default btn-sm" href="#schedule-list">ดูตารางแข่งขัน</a>
-    <a class="btn btn-primary btn-sm" href="#schedule-create">เพิ่มตารางแข่งขัน</a>
-</div>
-
 <div class="card card-box mb-4">
-    <div class="card-head"><header>จัดการสายการแข่งขันอัตโนมัติ (Bracket Generator)</header></div>
+    <div class="card-head"><header>สายการแข่งขัน</header></div>
     <div class="card-body">
         <form method="post" action="<?= site_url('adminz/schedules/generate-bracket') ?>" class="row align-items-end g-2">
             <?= csrf_field() ?>
             <div class="col-md-5">
+                <p class="ui-hint">1. อนุมัติใบสมัคร → 2. เลือกการแข่งขัน → 3. กดสร้างสาย → กรอกผลได้ในหน้าสาย</p>
                 <label>เลือกการแข่งขัน</label>
                 <select class="form-select" name="tournament_id" required>
                     <option value="">-- เลือกการแข่งขัน --</option>
@@ -32,7 +28,9 @@
     </div>
 </div>
 
-<div class="card card-box" id="schedule-create">
+<details class="ui-collapse" id="schedule-create">
+<summary>เพิ่มคู่แข่งขันเอง</summary>
+<div class="card card-box">
     <div class="card-head"><header>เพิ่มตารางแข่งขัน</header></div>
     <div class="card-body">
         <form method="post" action="<?= site_url('adminz/schedules') ?>">
@@ -40,7 +38,7 @@
             <div class="row">
                 <div class="col-md-3"><label>การแข่งขัน</label><select class="form-select" name="tournament_id"><?php foreach ($tournaments as $t): ?><option value="<?= esc($t['Tournament_id']) ?>"><?= esc($t['name']) ?></option><?php endforeach ?></select></div>
                 <div class="col-md-2"><label>รอบ</label><input class="form-control" name="round_name"></div>
-                <div class="col-md-2"><label>Match No.</label><input class="form-control" name="match_no"></div>
+                <div class="col-md-2"><label>คู่ที่</label><input class="form-control" name="match_no"></div>
                 <div class="col-md-2"><label>ทีม A</label><select class="form-select" name="team_a_id"><option value="">ทีม A</option><?php foreach ($teams as $team): ?><option value="<?= esc($team['teams_id']) ?>"><?= esc($team['teams_name']) ?></option><?php endforeach ?></select></div>
                 <div class="col-md-2"><label>ทีม B</label><select class="form-select" name="team_b_id"><option value="">ทีม B</option><?php foreach ($teams as $team): ?><option value="<?= esc($team['teams_id']) ?>"><?= esc($team['teams_name']) ?></option><?php endforeach ?></select></div>
                 <div class="col-md-3"><label>เวลาแข่งขัน</label><input class="form-control" type="datetime-local" name="scheduled_at"></div>
@@ -50,6 +48,7 @@
         </form>
     </div>
 </div>
+</details>
 
 <div class="card card-box" id="schedule-list">
     <div class="card-head"><header>ตารางแข่งขัน</header></div>
@@ -62,9 +61,9 @@
                     <td><?= esc($item['tournament_name']) ?></td>
                     <td><?= esc($item['round_name'] ?: '-') ?></td>
                     <td><?= esc(($item['team_a'] ?? '-') . ' vs ' . ($item['team_b'] ?? '-')) ?></td>
-                    <td><?= esc($item['scheduled_at'] ?: '-') ?></td>
+                    <td><?= esc(ui_datetime($item['scheduled_at'])) ?></td>
                     <td><?= esc(($item['score_a'] ?? '-') . ' : ' . ($item['score_b'] ?? '-')) ?></td>
-                    <td><span class="badge badge-secondary"><?= esc($item['status']) ?></span></td>
+                    <td><span class="badge badge-secondary"><?= esc(ui_label($item['status'])) ?></span></td>
                     <td>
                         <?php if ($canDelete): ?>
                             <form method="post" action="<?= site_url('adminz/schedules/' . $item['id']) ?>">

@@ -45,13 +45,16 @@
                     <ul class="list-group list-group-unbordered" style="list-style: none; padding: 0 15px 15px;">
                         <li class="list-group-item" style="border: 0; border-top: 1px solid var(--es-line); padding: 10px 0; display: flex; justify-content: space-between;">
                             <b>วันเกิด</b>
-                            <div class="profile-desc-item"><?= $profile['birth_date'] ? date('d/m/Y', strtotime($profile['birth_date'])) : '-' ?></div>
+                            <div class="profile-desc-item"><?= ! empty($profile['birth_date']) ? date('d/m/Y', strtotime($profile['birth_date'])) : '-' ?></div>
                         </li>
                         <li class="list-group-item" style="border: 0; border-top: 1px solid var(--es-line); padding: 10px 0; display: flex; justify-content: space-between;">
                             <b>ช่องทางติดต่อ</b>
                             <div class="profile-desc-item"><?= esc($profile['contact_channel'] ?? '-') ?></div>
                         </li>
                     </ul>
+                    <?php if (! $canSeePrivate): ?>
+                        <div class="text-muted" style="font-size: 12px; padding: 0 15px 15px;">ข้อมูลติดต่อและวันเกิดแสดงเฉพาะคนในทีมเดียวกัน</div>
+                    <?php endif ?>
                 </div>
             </div>
             <div class="card">

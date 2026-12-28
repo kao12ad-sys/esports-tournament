@@ -151,7 +151,8 @@
                     $tid       = $t['Tournament_id'];
                     $status    = $registeredStatus[$tid] ?? null;
                     $isReg     = $status !== null;
-                    $canCancel = $canRegisterTournament && $isReg;
+                    $canCancel = $canRegisterTournament && $isReg && $status !== 'approved';
+                    $windowError = \App\Models\TournamentModel::registrationWindowError($t);
                 ?>
                 <tr>
                     <td><a href="<?= site_url('member/tournaments/' . $tid) ?>"><?= esc($t['name']) ?></a></td>
@@ -174,13 +175,15 @@
                             elseif ($status === 'closed') $statusText = 'ปิดรับสมัคร';
                             elseif ($status === 'draft') $statusText = 'ร่าง';
                         ?>
-                            <span class="status-pill <?= esc($status) ?>"><?= esc($statusText) ?></span>
+                            <span class="status-pill <?= esc($status) ?>"><?= esc(ui_label($status)) ?></span>
                         <?php else: ?>
                             <span style="color:var(--es-muted); font-size:12px;">-</span>
                         <?php endif ?>
                     </td>
                     <td style="white-space:nowrap;">
-                        <?php if ($canRegisterTournament && ! $isReg && $t['status'] === 'open'): ?>
+                        <?php if (! $isReg && $t['status'] === 'open' && $windowError): ?>
+                            <span class="text-muted" style="font-size:12px;"><?= esc($windowError) ?></span>
+                        <?php elseif ($canRegisterTournament && ! $isReg && $t['status'] === 'open'): ?>
                             <a href="<?= site_url('member/tournaments/register/' . $tid) ?>" class="btn btn-primary btn-sm">สมัครแข่งขัน</a>
                         <?php elseif (! $canRegisterTournament && $t['status'] === 'open' && ! $isReg): ?>
                             <span class="text-muted" style="font-size:12px;">เฉพาะผู้จัดการทีมเท่านั้น</span>

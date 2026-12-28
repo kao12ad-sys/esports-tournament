@@ -6,6 +6,25 @@ use CodeIgniter\Model;
 
 class TournamentModel extends Model
 {
+    /**
+     * คืนข้อความเมื่ออยู่นอกช่วงรับสมัคร หรือ null เมื่อสมัครได้ (ช่องวันที่ว่าง = ไม่จำกัด)
+     * วันเวลาในฟอร์มกรอกเป็นเวลาไทย จึงเทียบกับเวลาไทย
+     */
+    public static function registrationWindowError(array $tournament): ?string
+    {
+        $now = (new \DateTime('now', new \DateTimeZone('Asia/Bangkok')))->format('Y-m-d H:i:s');
+
+        if (! empty($tournament['registration_open_at']) && $now < $tournament['registration_open_at']) {
+            return 'ยังไม่ถึงวันเปิดรับสมัคร';
+        }
+
+        if (! empty($tournament['registration_close_at']) && $now > $tournament['registration_close_at']) {
+            return 'หมดเขตรับสมัครแล้ว';
+        }
+
+        return null;
+    }
+
     protected $table = 'tournaments';
     protected $primaryKey = 'Tournament_id';
     protected $returnType = 'array';

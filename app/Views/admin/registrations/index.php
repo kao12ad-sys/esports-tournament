@@ -3,14 +3,15 @@
 <div class="card card-box">
     <div class="card-head"><header>จัดการข้อมูลผู้สมัครแข่งขัน</header></div>
     <div class="card-body table-responsive">
+        <p class="ui-hint">ใบสมัครที่รอตรวจสอบกดอนุมัติได้ทันที กดชื่อผู้สมัครเพื่อดูรายชื่อผู้เล่นก่อน</p>
         <table class="table table-hover table-checkable">
             <thead>
                 <tr>
                     <th>ชื่อการแข่งขัน</th>
                     <th>เกม</th>
                     <th>ทีม / ผู้สมัคร</th>
-                    <th>สถานะปัจจุบัน</th>
-                    <th>จัดการสถานะ</th>
+                    <th>สถานะ</th>
+                    <th>ตัดสินใจ</th>
                 </tr>
             </thead>
             <tbody>
@@ -20,7 +21,7 @@
                     <td><?= esc($item['game_name'] ?: '-') ?></td>
                     <td>
                         <a href="<?= site_url('adminz/registrations/' . $item['registrations_id']) ?>" class="text-decoration-none">
-                            <i class="fa fa-search"></i> <?= esc(($item['player_name'] ?? null) ?: ($item['team_name'] ?? '-')) ?>
+                            <i class="fa fa-eye"></i> <?= esc(($item['player_name'] ?? null) ?: ($item['team_name'] ?? '-')) ?>
                         </a>
                     </td>
                     <td>
@@ -35,20 +36,22 @@
                         <?php endif ?>
                     </td>
                     <td>
-                        <form method="post" action="<?= site_url('adminz/registrations/' . $item['registrations_id']) ?>" class="row g-2">
-                            <?= csrf_field() ?><input type="hidden" name="_method" value="PUT">
-                            <div class="col-md-8">
-                                <select name="status" class="form-select form-select-sm">
-                                    <option value="pending" <?= $item['status'] === 'pending' ? 'selected' : '' ?>>Pending</option>
-                                    <option value="approved" <?= $item['status'] === 'approved' ? 'selected' : '' ?>>Approved</option>
-                                    <option value="rejected" <?= $item['status'] === 'rejected' ? 'selected' : '' ?>>Rejected</option>
-                                    <option value="withdrawn" <?= $item['status'] === 'withdrawn' ? 'selected' : '' ?>>Withdrawn</option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <button class="btn btn-xs btn-primary w-100"><i class="fa fa-save"></i> บันทึก</button>
-                            </div>
-                        </form>
+                        <?php
+                            $actions = match ($item['status']) {
+                                'pending'  => [['approved', 'อนุมัติ', 'btn-success', 'fa-check'], ['rejected', 'ไม่อนุมัติ', 'btn-outline-danger', 'fa-xmark']],
+                                'approved' => [['pending', 'ยกเลิกการอนุมัติ', 'btn-outline-secondary', 'fa-rotate-left']],
+                                default    => [['pending', 'นำกลับมาตรวจ', 'btn-outline-secondary', 'fa-rotate-left']],
+                            };
+                        ?>
+                        <div class="ui-actions">
+                            <?php foreach ($actions as [$value, $label, $class, $icon]): ?>
+                                <form method="post" action="<?= site_url('adminz/registrations/' . $item['registrations_id']) ?>">
+                                    <?= csrf_field() ?><input type="hidden" name="_method" value="PUT">
+                                    <input type="hidden" name="status" value="<?= $value ?>">
+                                    <button class="btn btn-sm <?= $class ?>"<?= $value === 'approved' ? '' : ' onclick="return confirm(\'ยืนยัน' . $label . '?\')"' ?>><i class="fa <?= $icon ?>"></i> <?= $label ?></button>
+                                </form>
+                            <?php endforeach ?>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach ?>
