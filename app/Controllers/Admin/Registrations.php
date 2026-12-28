@@ -50,7 +50,7 @@ class Registrations extends BaseController
         }
 
         $players = (new \App\Models\RegistrationPlayerModel())
-            ->select('registration_players.is_substitute, registration_players.coach_id, users.username, users.email')
+            ->select('registration_players.athlete_id, registration_players.is_substitute, registration_players.coach_id, users.username, users.email')
             ->join('users', 'users.id = registration_players.athlete_id')
             ->where('registration_players.registration_id', $id)
             ->findAll();

@@ -67,7 +67,7 @@
             </div>
             <div class="card-body">
                 <table class="table table-borderless table-sm mb-0">
-                    <tr><td width="35%" class="text-muted">ชื่อผู้สมัคร</td><td><strong><?= esc($registration['player_name']) ?></strong></td></tr>
+                    <tr><td width="35%" class="text-muted">ชื่อผู้สมัคร</td><td><?php if ($registration['user_id']): ?><a href="<?= site_url('profiles/' . $registration['user_id']) ?>"><strong><?= esc($registration['player_name']) ?></strong></a><?php else: ?>-<?php endif ?></td></tr>
                 </table>
             </div>
         </div>
@@ -102,7 +102,7 @@
                     <?php foreach ($players as $p): ?>
                         <tr>
                             <td><?= $p['is_substitute'] == 0 ? 'ตัวจริง' : 'ตัวสำรอง' ?></td>
-                            <td><strong><?= esc($p['username']) ?></strong></td>
+                            <td><a href="<?= site_url('profiles/' . $p['athlete_id']) ?>" title="ดูโปรไฟล์"><strong><?= esc($p['username']) ?></strong> <i class="fa fa-up-right-from-square"></i></a></td>
                             <td><?= esc($p['email']) ?></td>
                         </tr>
                     <?php endforeach; ?>
