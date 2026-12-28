@@ -169,17 +169,17 @@
                 <li class="matches-list">
                     <div class="participate-team wow fade-in-left" data-wow-delay="200ms">
                         <img src="<?= base_url('template/html/assets/img/team-logo-1.png') ?>" alt="team">
-                        <h3><a href="<?= site_url('tournaments/' . $t['id']) ?>"><?= esc($t['name']) ?></a></h3>
+                        <h3><a href="<?= site_url('tournaments/' . $t['Tournament_id']) ?>"><?= esc($t['name']) ?></a></h3>
                         <div class="match-info"><?= esc($t['game_name']) ?> | Level <?= esc($t['level'] ?? 1) ?></div>
                     </div>
                     <div class="match-time">
                         <h3><?= date('H:i', strtotime($t['start_at'])) ?> <span><?= date('d M Y', strtotime($t['start_at'])) ?></span></h3>
                         <ul class="watch-btn">
-                            <li><a href="<?= site_url('tournaments/' . $t['id']) ?>" class="default-btn" style="padding: 10px 20px; font-size: 14px;">ดูรายละเอียด</a></li>
+                            <li><a href="<?= site_url('tournaments/' . $t['Tournament_id']) ?>" class="default-btn" style="padding: 10px 20px; font-size: 14px;">ดูรายละเอียด</a></li>
                         </ul>
                     </div>
                     <div class="participate-team oponent wow fade-in-right" data-wow-delay="200ms">
-                        <h3><a href="<?= site_url('tournaments/' . $t['id']) ?>"><?= esc($t['competition_type'] === 'team' ? 'ทีม' : 'เดี่ยว') ?></a></h3>
+                        <h3><a href="<?= site_url('tournaments/' . $t['Tournament_id']) ?>"><?= esc($t['competition_type'] === 'team' ? 'ทีม' : 'เดี่ยว') ?></a></h3>
                         <div class="match-info">เปิดรับสมัครถึง <?= date('d M Y', strtotime($t['registration_close_at'])) ?></div>
                         <img src="<?= base_url('template/html/assets/img/team-logo-2.png') ?>" alt="team">
                     </div>

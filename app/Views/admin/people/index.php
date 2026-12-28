@@ -23,22 +23,33 @@
         <form method="post" action="<?= site_url('adminz/people') ?>">
             <?= csrf_field() ?>
             <div class="row">
-                <div class="col-md-3"><label>ชื่อผู้ใช้ / นามแฝง</label><input class="form-control" name="username" required></div>
+                <div class="col-md-3"><label>ชื่อจริง</label><input class="form-control" name="username" required></div>
                 <div class="col-md-3"><label>อีเมล</label><input class="form-control" type="email" name="email" required></div>
                 <div class="col-md-3"><label>รหัสผ่าน</label><input class="form-control" type="password" name="password" minlength="8" required></div>
-                <div class="col-md-3">
-                    <label>Role</label>
-                    <select class="form-select" name="role">
-                        <?php foreach ($roleOptions as $value => $label): ?>
-                            <option value="<?= esc($value, 'attr') ?>" <?= ($selectedRole ?? '') === $value ? 'selected' : '' ?>><?= esc($label) ?></option>
-                        <?php endforeach ?>
-                    </select>
-                </div>
+                
+                <?php if ($selectedRole === 'team_manager'): ?>
+                    <input type='hidden' name='role' value='team_manager'>
+                <?php else: ?>
+                    <div class="col-md-3">
+                        <label><?= $selectedRole === 'athletes' ? 'ระดับนักกีฬา' : 'Role' ?></label>
+                        <select class="form-select" name="role">
+                            <?php if ($selectedRole === 'athletes'): ?>
+                                <option value="amateur_athlete">นักกีฬาทั่วไป</option>
+                                <option value="pro_athlete">นักกีฬาอาชีพ</option>
+                            <?php else: ?>
+                                <?php foreach ($roleOptions as $value => $label): ?>
+                                    <option value="<?= esc($value, 'attr') ?>" <?= ($selectedRole ?? '') === $value ? 'selected' : '' ?>><?= esc($label) ?></option>
+                                <?php endforeach ?>
+                            <?php endif; ?>
+                        </select>
+                    </div>
+                <?php endif; ?>
+
                 <div class="col-md-3">
                     <label>ทีม</label>
                     <select class="form-select" name="team_id">
                         <option value="">ไม่สังกัดทีม</option>
-                        <?php foreach ($teams as $team): ?><option value="<?= esc($team['id']) ?>"><?= esc($team['name']) ?></option><?php endforeach ?>
+                        <?php foreach ($teams as $team): ?><option value="<?= esc($team['teams_id']) ?>"><?= esc($team['teams_name']) ?></option><?php endforeach ?>
                     </select>
                 </div>
                 <div class="col-md-3"><label>ชื่อแสดงผล</label><input class="form-control" name="display_name"></div>
@@ -59,7 +70,7 @@
                 <tr>
                     <th>ชื่อ</th>
                     <th>อีเมล</th>
-                    <th>Role</th>
+                    <th><?= $selectedRole === 'athletes' ? 'ระดับนักกีฬา' : 'Role' ?></th>
                     <th>ทีม</th>
                     <th>วันเกิด</th>
                     <th>ติดต่อ</th>
@@ -93,22 +104,33 @@
                             <input type="hidden" name="_method" value="PUT">
                             <input type="hidden" name="selected_role" value="<?= esc($selectedRole ?? '', 'attr') ?>">
                             <div class="row">
-                                <div class="col-md-3"><label>ชื่อผู้ใช้ / นามแฝง</label><input class="form-control" name="username" value="<?= esc($item['username'], 'attr') ?>" required></div>
+                                <div class="col-md-3"><label>ชื่อจริง</label><input class="form-control" name="username" value="<?= esc($item['username'], 'attr') ?>" required></div>
                                 <div class="col-md-3"><label>อีเมล</label><input class="form-control" type="email" name="email" value="<?= esc($item['email'], 'attr') ?>" required></div>
                                 <div class="col-md-3"><label>รหัสผ่านใหม่</label><input class="form-control" type="password" name="password" minlength="8" placeholder="เว้นว่างถ้าไม่เปลี่ยน"></div>
-                                <div class="col-md-3">
-                                    <label>Role</label>
-                                    <select class="form-select" name="role">
-                                        <?php foreach ($roleOptions as $value => $label): ?>
-                                            <option value="<?= esc($value, 'attr') ?>" <?= ($item['role'] ?? '') === $value ? 'selected' : '' ?>><?= esc($label) ?></option>
-                                        <?php endforeach ?>
-                                    </select>
-                                </div>
+                                
+                                <?php if ($selectedRole === 'team_manager'): ?>
+                                    <input type='hidden' name='role' value='team_manager'>
+                                <?php else: ?>
+                                    <div class="col-md-3">
+                                        <label><?= $selectedRole === 'athletes' ? 'ระดับนักกีฬา' : 'Role' ?></label>
+                                        <select class="form-select" name="role">
+                                            <?php if ($selectedRole === 'athletes'): ?>
+                                                <option value="amateur_athlete" <?= ($item['role'] ?? '') === 'amateur_athlete' ? 'selected' : '' ?>>นักกีฬาทั่วไป</option>
+                                                <option value="pro_athlete" <?= ($item['role'] ?? '') === 'pro_athlete' ? 'selected' : '' ?>>นักกีฬาอาชีพ</option>
+                                            <?php else: ?>
+                                                <?php foreach ($roleOptions as $value => $label): ?>
+                                                    <option value="<?= esc($value, 'attr') ?>" <?= ($item['role'] ?? '') === $value ? 'selected' : '' ?>><?= esc($label) ?></option>
+                                                <?php endforeach ?>
+                                            <?php endif; ?>
+                                        </select>
+                                    </div>
+                                <?php endif; ?>
+
                                 <div class="col-md-3">
                                     <label>ทีม</label>
                                     <select class="form-select" name="team_id">
                                         <option value="">ไม่สังกัดทีม</option>
-                                        <?php foreach ($teams as $team): ?><option value="<?= esc($team['id'], 'attr') ?>" <?= (string) ($item['team_id'] ?? '') === (string) $team['id'] ? 'selected' : '' ?>><?= esc($team['name']) ?></option><?php endforeach ?>
+                                        <?php foreach ($teams as $team): ?><option value="<?= esc($team['teams_id'], 'attr') ?>" <?= (string) ($item['team_id'] ?? '') === (string) $team['teams_id'] ? 'selected' : '' ?>><?= esc($team['teams_name']) ?></option><?php endforeach ?>
                                     </select>
                                 </div>
                                 <div class="col-md-3"><label>ชื่อแสดงผล</label><input class="form-control" name="display_name" value="<?= esc($item['display_name'] ?: $item['username'], 'attr') ?>"></div>

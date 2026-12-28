@@ -3,7 +3,7 @@
 namespace App\Controllers\Member;
 
 use App\Controllers\BaseController;
-use App\Models\MemberProfileModel;
+
 use App\Models\RegistrationModel;
 use App\Models\ScheduleModel;
 use App\Models\TeamModel;
@@ -21,8 +21,10 @@ class Dashboard extends BaseController
         $scheduleModel = new ScheduleModel();
 
         $registrationBuilder = $registrationModel
-            ->select('registrations.*, tournaments.name AS tournament_name, tournaments.game_name, tournaments.competition_type, tournaments.start_at')
-            ->join('tournaments', 'tournaments.id = registrations.tournament_id');
+            ->select('registrations.*, ref_tournament_names.tmn_name AS tournament_name, ref_games.game_name, tournaments.competition_type, tournaments.start_at')
+            ->join('tournaments', 'tournaments.Tournament_id = registrations.tournament_id')
+            ->join('ref_tournament_names', 'ref_tournament_names.tmn_id = tournaments.ref_tournament_name_id', 'left')
+            ->join('ref_games', 'ref_games.game_id = tournaments.ref_game_id', 'left');
 
         if ($teamId) {
             $registrationBuilder->groupStart()->where('registrations.team_id', $teamId)->orWhere('registrations.user_id', $userId)->groupEnd();
@@ -42,10 +44,11 @@ class Dashboard extends BaseController
         $schedules = [];
         if ($teamId) {
             $schedules = $scheduleModel
-                ->select('match_schedules.*, tournaments.name AS tournament_name, a.name AS team_a, b.name AS team_b')
-                ->join('tournaments', 'tournaments.id = match_schedules.tournament_id')
-                ->join('teams a', 'a.id = match_schedules.team_a_id', 'left')
-                ->join('teams b', 'b.id = match_schedules.team_b_id', 'left')
+                ->select('match_schedules.*, ref_tournament_names.tmn_name AS tournament_name, a.teams_name AS team_a, b.teams_name AS team_b')
+                ->join('tournaments', 'tournaments.Tournament_id = match_schedules.tournament_id')
+                ->join('ref_tournament_names', 'ref_tournament_names.tmn_id = tournaments.ref_tournament_name_id', 'left')
+                ->join('teams a', 'a.teams_id = match_schedules.team_a_id', 'left')
+                ->join('teams b', 'b.teams_id = match_schedules.team_b_id', 'left')
                 ->groupStart()->where('team_a_id', $teamId)->orWhere('team_b_id', $teamId)->groupEnd()
                 ->orderBy('scheduled_at', 'ASC')
                 ->findAll(5);
@@ -54,13 +57,17 @@ class Dashboard extends BaseController
         return view('member/dashboard', [
             'title' => 'โปรไฟล์สมาชิก',
             'team' => $teamId ? (new TeamModel())->find($teamId) : null,
-            'profile' => (new MemberProfileModel())->where('user_id', $userId)->first(),
+            'profile' => (new \App\Models\UserModel())->getProfile($userId, session('role')),
             'members' => $teamId ? (new UserModel())->where('team_id', $teamId)->where('role !=', 'admin')->findAll(8) : [],
             'registrations' => $registrations,
             'registrationTotal' => count($registrations),
             'statusCounts' => $statusCounts,
             'schedules' => $schedules,
-            'openTournaments' => (new TournamentModel())->where('status', 'open')->orderBy('start_at', 'ASC')->findAll(4),
+            'openTournaments' => (new TournamentModel())
+                ->select('tournaments.*, ref_tournament_names.tmn_name AS name, ref_games.game_name')
+                ->join('ref_tournament_names', 'ref_tournament_names.tmn_id = tournaments.ref_tournament_name_id', 'left')
+                ->join('ref_games', 'ref_games.game_id = tournaments.ref_game_id', 'left')
+                ->where('status', 'open')->orderBy('start_at', 'ASC')->findAll(4),
             'canRegisterTournament' => session('role') === 'team_manager',
         ]);
     }

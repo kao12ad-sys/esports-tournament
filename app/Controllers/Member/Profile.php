@@ -3,14 +3,26 @@
 namespace App\Controllers\Member;
 
 use App\Controllers\BaseController;
-use App\Models\MemberProfileModel;
 
 class Profile extends BaseController
 {
+    private function getProfileModel($role)
+    {
+        if (in_array($role, ['amateur_athlete', 'pro_athlete'])) {
+            return new \App\Models\AthleteProfileModel();
+        } elseif ($role === 'coach') {
+            return new \App\Models\CoachProfileModel();
+        } else {
+            return new \App\Models\ManagerProfileModel();
+        }
+    }
+
     public function index()
     {
-        $model = new MemberProfileModel();
-        $profile = $model->where('user_id', session('user_id'))->first();
+        $userId = session('user_id');
+        $role = session('role');
+        $model = $this->getProfileModel($role);
+        $profile = $model->where('user_id', $userId)->first();
 
         if ($this->request->getMethod() === 'POST') {
             $rules = [
@@ -21,8 +33,15 @@ class Profile extends BaseController
                 'social_line' => 'permit_empty|max_length[100]',
                 'social_instagram' => 'permit_empty|max_length[100]',
                 'social_x' => 'permit_empty|max_length[100]',
-                'avatar' => 'permit_empty|is_image[avatar]|mime_in[avatar,image/jpg,image/jpeg,image/png,image/webp]|max_size[avatar,2048]',
             ];
+
+            // ห้ามใช้ permit_empty กับไฟล์: ไฟล์ไม่อยู่ในข้อมูล POST ทำให้กฎตรวจไฟล์ทั้งหมดถูกข้าม
+            $avatar    = $this->request->getFile('avatar');
+            $hasAvatar = $avatar !== null && $avatar->getError() !== UPLOAD_ERR_NO_FILE;
+
+            if ($hasAvatar) {
+                $rules['avatar'] = 'uploaded[avatar]|is_image[avatar]|mime_in[avatar,image/jpg,image/jpeg,image/png,image/webp]|ext_in[avatar,jpg,jpeg,png,webp]|max_size[avatar,2048]';
+            }
 
             if (! $this->validate($rules)) {
                 return redirect()->back()->withInput()->with('error', implode('<br>', $this->validator->getErrors()));
@@ -41,8 +60,7 @@ class Profile extends BaseController
                 $data['avatar'] = null;
             }
 
-            $avatar = $this->request->getFile('avatar');
-            if ($avatar && $avatar->isValid() && ! $avatar->hasMoved()) {
+            if ($hasAvatar && $avatar->isValid() && ! $avatar->hasMoved()) {
                 if ($profile && ! empty($profile['avatar'])) {
                     $this->deleteAvatarFile($profile['avatar']);
                 }
@@ -74,7 +92,6 @@ class Profile extends BaseController
     public function view($userId)
     {
         $userModel = new \App\Models\UserModel();
-        $profileModel = new MemberProfileModel();
         $teamModel = new \App\Models\TeamModel();
 
         $user = $userModel->find($userId);
@@ -82,7 +99,8 @@ class Profile extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('ไม่พบผู้ใช้งานที่ระบุ');
         }
 
-        $profile = $profileModel->where('user_id', $userId)->first();
+        $model = $this->getProfileModel($user['role']);
+        $profile = $model->where('user_id', $userId)->first();
         $team = $user['team_id'] ? $teamModel->find($user['team_id']) : null;
 
         return view('member/profile_view', [
@@ -98,7 +116,7 @@ class Profile extends BaseController
         $path = realpath(FCPATH . $avatar);
         $uploadRoot = realpath(FCPATH . 'uploads/members');
 
-        if ($path && $uploadRoot && str_starts_with($path, $uploadRoot) && is_file($path)) {
+        if ($path && str_starts_with($path, $uploadRoot) && is_file($path)) {
             unlink($path);
         }
     }

@@ -17,8 +17,14 @@
                         <td><?= esc($item['competition_type'] === 'team' ? 'ทีม' : 'เดี่ยว') ?></td>
                         <td><?= esc($item['division'] ?: '-') ?></td>
                         <td><?= esc($item['venue'] ?: '-') ?></td>
-                        <td><span class="badge badge-info"><?= esc($item['status']) ?></span></td>
-                        <td><a class="btn btn-sm btn-outline-primary" href="<?= site_url('tournaments/' . $item['id']) ?>">ดูข้อมูล</a></td>
+                        <?php 
+                            $statusText = $item['status'];
+                            if ($statusText === 'open') $statusText = 'เปิดรับสมัคร';
+                            elseif ($statusText === 'closed') $statusText = 'ปิดรับสมัคร';
+                            elseif ($statusText === 'draft') $statusText = 'ร่าง';
+                        ?>
+                        <td><span class="badge badge-info"><?= esc($statusText) ?></span></td>
+                        <td><a class="btn btn-sm btn-outline-primary" href="<?= site_url('tournaments/' . $item['Tournament_id']) ?>">ดูข้อมูล</a></td>
                     </tr>
                 <?php endforeach ?>
                 </tbody>
@@ -31,8 +37,14 @@
         <?php foreach ($tournaments as $item): ?>
             <article class="panel">
                 <h4><?= esc($item['name']) ?></h4>
-                <p><?= esc($item['game_name']) ?> · <?= esc($item['division'] ?? '-') ?> · <?= esc($item['status']) ?></p>
-                <a class="btn-main" href="<?= site_url('tournaments/' . $item['id']) ?>">ดูรายละเอียด</a>
+                <?php 
+                    $statusText = $item['status'];
+                    if ($statusText === 'open') $statusText = 'เปิดรับสมัคร';
+                    elseif ($statusText === 'closed') $statusText = 'ปิดรับสมัคร';
+                    elseif ($statusText === 'draft') $statusText = 'ร่าง';
+                ?>
+                <p><?= esc($item['game_name']) ?> · <?= esc($item['division'] ?? '-') ?> · <?= esc($statusText) ?></p>
+                <a class="btn-main" href="<?= site_url('tournaments/' . $item['Tournament_id']) ?>">ดูรายละเอียด</a>
             </article>
         <?php endforeach ?>
     </section>

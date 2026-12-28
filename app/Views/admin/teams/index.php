@@ -15,19 +15,19 @@
             <div class="row">
                 <div class="col-md-4">
                     <label>ชื่อทีม</label>
-                    <input class="form-control" name="name" placeholder="ชื่อทีมเต็ม" required>
+                    <input class="form-control" name="teams_name" placeholder="ชื่อทีมเต็ม" required>
                 </div>
                 <div class="col-md-2">
                     <label>ตัวย่อ (Tag)</label>
-                    <input class="form-control" name="tag" placeholder="เช่น MG">
+                    <input class="form-control" name="teams_tag" placeholder="เช่น MG">
                 </div>
                 <div class="col-md-2">
                     <label>ระดับทีม (Level)</label>
-                    <select class="form-select" name="level">
-                        <option value="1">Level 1</option>
-                        <option value="2">Level 2</option>
-                        <option value="3">Level 3</option>
-                        <option value="4">Level 4</option>
+                    <select class="form-select" name="ref_level_id">
+                        <option value="1">Rookie</option>
+                        <option value="2">Amateur</option>
+                        <option value="3">Semi-Pro</option>
+                        <option value="4">Pro-Player</option>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -43,7 +43,7 @@
                 </div>
                 <div class="col-md-12">
                     <label>รายละเอียดทีม / ประวัติ</label>
-                    <textarea class="form-control" name="description" rows="3"></textarea>
+                    <textarea class="form-control" name="teams_description" rows="3"></textarea>
                 </div>
             </div>
             <div class="m-t-10">
@@ -71,9 +71,9 @@
             <tbody>
             <?php foreach ($items as $item): ?>
                 <tr>
-                    <td><?= esc($item['id']) ?></td>
-                    <td><strong><?= esc($item['name']) ?></strong></td>
-                    <td><span class="badge badge-info"><?= esc($item['tag'] ?: '-') ?></span></td>
+                    <td><?= esc($item['teams_id']) ?></td>
+                    <td><strong><?= esc($item['teams_name']) ?></strong></td>
+                    <td><span class="badge badge-info"><?= esc($item['teams_tag'] ?: '-') ?></span></td>
                     <td><?= esc($item['contact_channel'] ?: '-') ?></td>
                     <td>
                         <?php if ($item['status'] === 'active'): ?>
@@ -82,13 +82,13 @@
                             <span class="badge badge-danger">Inactive</span>
                         <?php endif ?>
                     </td>
-                    <td><span class="badge badge-warning">Level <?= esc($item['level'] ?? 1) ?></span></td>
+                    <td><span class="badge badge-warning">Level <?= esc($item['ref_level_id'] ?? 1) ?></span></td>
                     <td>
-                        <button class="btn btn-xs btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#team-edit-<?= esc($item['id'], 'attr') ?>">
+                        <button class="btn btn-xs btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#team-edit-<?= esc($item['teams_id'], 'attr') ?>">
                             <i class="fa fa-pen"></i>
                         </button>
                         <?php if ($canDelete): ?>
-                            <form class="d-inline" method="post" action="<?= site_url('adminz/teams/' . $item['id']) ?>">
+                            <form class="d-inline" method="post" action="<?= site_url('adminz/teams/' . $item['teams_id']) ?>">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="_method" value="DELETE">
                                 <button class="btn btn-xs btn-danger" onclick="return confirm('ยืนยันการลบทีม?')"><i class="fa fa-trash"></i></button>
@@ -96,27 +96,27 @@
                         <?php endif ?>
                     </td>
                 </tr>
-                <tr class="collapse" id="team-edit-<?= esc($item['id'], 'attr') ?>">
+                <tr class="collapse" id="team-edit-<?= esc($item['teams_id'], 'attr') ?>">
                     <td colspan="6">
-                        <form method="post" action="<?= site_url('adminz/teams/' . $item['id']) ?>">
+                        <form method="post" action="<?= site_url('adminz/teams/' . $item['teams_id']) ?>">
                             <?= csrf_field() ?>
                             <input type="hidden" name="_method" value="PUT">
                             <div class="row">
                                 <div class="col-md-4">
                                     <label>ชื่อทีม</label>
-                                    <input class="form-control" name="name" value="<?= esc($item['name'], 'attr') ?>" required>
+                                    <input class="form-control" name="teams_name" value="<?= esc($item['teams_name'], 'attr') ?>" required>
                                 </div>
                                 <div class="col-md-2">
                                     <label>ตัวย่อ (Tag)</label>
-                                    <input class="form-control" name="tag" value="<?= esc($item['tag'] ?? '', 'attr') ?>">
+                                    <input class="form-control" name="teams_tag" value="<?= esc($item['teams_tag'] ?? '', 'attr') ?>">
                                 </div>
                                 <div class="col-md-2">
                                     <label>ระดับทีม (Level)</label>
-                                    <select class="form-select" name="level">
-                                        <option value="1" <?= ($item['level'] ?? 1) == 1 ? 'selected' : '' ?>>Level 1</option>
-                                        <option value="2" <?= ($item['level'] ?? 1) == 2 ? 'selected' : '' ?>>Level 2</option>
-                                        <option value="3" <?= ($item['level'] ?? 1) == 3 ? 'selected' : '' ?>>Level 3</option>
-                                        <option value="4" <?= ($item['level'] ?? 1) == 4 ? 'selected' : '' ?>>Level 4</option>
+                                    <select class="form-select" name="ref_level_id">
+                                        <option value="1" <?= ($item['ref_level_id'] ?? 1) == 1 ? 'selected' : '' ?>>Rookie</option>
+                                        <option value="2" <?= ($item['ref_level_id'] ?? 1) == 2 ? 'selected' : '' ?>>Amateur</option>
+                                        <option value="3" <?= ($item['ref_level_id'] ?? 1) == 3 ? 'selected' : '' ?>>Semi-Pro</option>
+                                        <option value="4" <?= ($item['ref_level_id'] ?? 1) == 4 ? 'selected' : '' ?>>Pro-Player</option>
                                     </select>
                                 </div>
                                 <div class="col-md-2">
@@ -132,12 +132,12 @@
                                 </div>
                                 <div class="col-md-12">
                                     <label>รายละเอียดทีม / ประวัติ</label>
-                                    <textarea class="form-control" name="description" rows="3"><?= esc($item['description'] ?? '') ?></textarea>
+                                    <textarea class="form-control" name="teams_description" rows="3"><?= esc($item['teams_description'] ?? '') ?></textarea>
                                 </div>
                             </div>
                             <div class="m-t-10">
                                 <button class="btn btn-primary">บันทึกการแก้ไข</button>
-                                <button class="btn btn-default" type="button" data-bs-toggle="collapse" data-bs-target="#team-edit-<?= esc($item['id'], 'attr') ?>">ยกเลิก</button>
+                                <button class="btn btn-default" type="button" data-bs-toggle="collapse" data-bs-target="#team-edit-<?= esc($item['teams_id'], 'attr') ?>">ยกเลิก</button>
                             </div>
                         </form>
                     </td>

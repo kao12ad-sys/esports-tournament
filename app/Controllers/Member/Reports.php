@@ -15,8 +15,9 @@ class Reports extends BaseController
         return view('member/reports', [
             'title' => 'รายงานทีม',
             'registrations' => $teamId ? (new RegistrationModel())
-                ->select('registrations.*, tournaments.name AS tournament_name')
-                ->join('tournaments', 'tournaments.id = registrations.tournament_id')
+                ->select('registrations.*, ref_tournament_names.tmn_name AS tournament_name')
+                ->join('tournaments', 'tournaments.Tournament_id = registrations.tournament_id')
+                ->join('ref_tournament_names', 'ref_tournament_names.tmn_id = tournaments.ref_tournament_name_id', 'left')
                 ->where('team_id', $teamId)
                 ->findAll() : [],
             'schedules' => $teamId ? (new ScheduleModel())

@@ -18,13 +18,13 @@ class Teams extends BaseController
     {
         return view('admin/teams/index', [
             'title' => 'จัดการข้อมูลทีม',
-            'items' => $this->model->orderBy('id', 'DESC')->findAll(),
+            'items' => $this->model->orderBy('teams_id', 'DESC')->findAll(),
         ]);
     }
 
     public function create()
     {
-        $this->model->insert($this->request->getPost(['name', 'tag', 'description', 'contact_channel', 'status', 'level']));
+        $this->model->insert($this->request->getPost(['teams_name', 'teams_tag', 'teams_description', 'contact_channel', 'status', 'ref_level_id']));
 
         return redirect()->back()->with('success', 'บันทึกทีมแล้ว');
     }
@@ -36,12 +36,12 @@ class Teams extends BaseController
         }
 
         $this->model->update($id, [
-            'name' => $this->request->getPost('name'),
-            'tag' => $this->request->getPost('tag'),
-            'description' => $this->request->getPost('description'),
+            'teams_name' => $this->request->getPost('teams_name'),
+            'teams_tag' => $this->request->getPost('teams_tag'),
+            'teams_description' => $this->request->getPost('teams_description'),
             'contact_channel' => $this->request->getPost('contact_channel'),
             'status' => $this->request->getPost('status') ?: 'active',
-            'level' => $this->request->getPost('level') ?: 1,
+            'ref_level_id' => $this->request->getPost('ref_level_id') ?: 1,
         ]);
 
         return redirect()->back()->with('success', 'อัปเดตรายละเอียดทีมแล้ว');

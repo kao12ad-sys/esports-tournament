@@ -29,20 +29,25 @@
                     <td><?= esc($item['game_name']) ?></td>
                     <td><span class="badge badge-outline-primary"><?= esc($item['competition_type'] === 'team' ? 'ทีม' : 'เดี่ยว') ?></span></td>
                     <td><?= esc($item['division'] ?: '-') ?></td>
-                    <td><span class="badge badge-warning">Level <?= esc($item['level'] ?? 1) ?></span></td>
+                    <td><span class="badge badge-warning"><?= esc($item['level'] ?? '-') ?></span></td>
                     <td><i class="fas fa-map-marker-alt m-r-5"></i><?= esc($item['venue'] ?: '-') ?></td>
                     <td>
-                        <?php if ($item['status'] === 'open'): ?>
+                        <?php 
+                            $status = $item['status'];
+                            if ($status === 'open'): 
+                        ?>
                             <span class="badge badge-success">เปิดรับสมัคร</span>
-                        <?php elseif ($item['status'] === 'closed'): ?>
+                        <?php elseif ($status === 'closed'): ?>
                             <span class="badge badge-danger">ปิดรับสมัคร</span>
+                        <?php elseif ($status === 'draft'): ?>
+                            <span class="badge badge-warning">ร่าง</span>
                         <?php else: ?>
-                            <span class="badge badge-info"><?= esc($item['status']) ?></span>
+                            <span class="badge badge-info"><?= esc($status) ?></span>
                         <?php endif ?>
                     </td>
                     <td>
-                        <a href="<?= site_url('adminz/tournaments/' . $item['id'] . '/edit') ?>" class="btn btn-xs btn-primary"><i class="fa fa-pencil"></i></a>
-                        <?php if ($canDelete): ?><form class="d-inline" method="post" action="<?= site_url('adminz/tournaments/' . $item['id']) ?>">
+                        <a href="<?= site_url('adminz/tournaments/' . $item['Tournament_id'] . '/edit') ?>" class="btn btn-xs btn-primary"><i class="fa fa-pencil"></i></a>
+                        <?php if ($canDelete): ?><form class="d-inline" method="post" action="<?= site_url('adminz/tournaments/' . $item['Tournament_id']) ?>">
                             <?= csrf_field() ?><input type="hidden" name="_method" value="DELETE">
                             <button class="btn btn-xs btn-danger" onclick="return confirm('ยืนยันการลบรายการนี้?')"><i class="fa fa-trash"></i></button>
                         </form><?php endif ?>

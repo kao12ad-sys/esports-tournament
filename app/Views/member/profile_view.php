@@ -27,7 +27,7 @@
                     <div class="profile-userbuttons" style="margin-top: 15px;">
                         <?php if ($team): ?>
                             <div class="member-label">ทีม</div>
-                            <span class="status-pill"><?= esc($team['name']) ?></span>
+                            <span class="status-pill"><?= esc($team['teams_name']) ?></span>
                         <?php else: ?>
                             <span class="text-muted" style="font-size: 12px;">ยังไม่มีทีม</span>
                         <?php endif ?>
@@ -107,7 +107,7 @@
                                         </div>
                                         <div class="col-md-4 col-6"> <strong>Team</strong>
                                             <br>
-                                            <p class="text-muted"><?= $team ? esc($team['name']) : 'อิสระ' ?></p>
+                                            <p class="text-muted"><?= $team ? esc($team['teams_name']) : 'อิสระ' ?></p>
                                         </div>
                                     </div>
                                     <hr style="border-color: var(--es-line);">

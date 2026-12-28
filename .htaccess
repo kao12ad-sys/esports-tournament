@@ -8,11 +8,16 @@ DirectoryIndex index.php
     RewriteCond %{REQUEST_URI} ^/esports-tournament/(app|system|writable|ci4-release|ci4-tmp|\.composer) [NC]
     RewriteRule ^ - [F,L]
 
+    # โฟลเดอร์สคริปต์ใช้ครั้งเดียว และไฟล์/โฟลเดอร์ซ่อนทุกชนิด (.git, .env ฯลฯ)
+    RewriteRule ^(scratch|tools)(/|$) - [F,L,NC]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule ^scratch_[^/]*$ - [F,L,NC]
+
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^ index.php [L]
 </IfModule>
 
-<FilesMatch "^(\.env|composer-setup\.php|composer\.phar|.*\.zip)$">
+<FilesMatch "^(\..*|composer-setup\.php|composer\.phar|scratch_.*|.*\.(zip|sql|md|docx))$">
     Require all denied
 </FilesMatch>

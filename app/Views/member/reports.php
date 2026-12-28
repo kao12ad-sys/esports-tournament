@@ -4,8 +4,8 @@
     <h5>การแข่งขันที่เข้าร่วม</h5>
     <div class="table-responsive">
         <table class="table member-table">
-            <thead><tr><th>รายการ</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead>
-            <tbody><?php foreach ($registrations as $r): ?><tr><td><?= esc($r['tournament_name']) ?></td><td><span class="status-pill"><?= esc($r['status']) ?></span></td><td><?= esc($r['note'] ?: '-') ?></td></tr><?php endforeach ?></tbody>
+            <thead><tr><th>รายการ</th><th>สถานะ</th></tr></thead>
+            <tbody><?php foreach ($registrations as $r): ?><tr><td><?= esc($r['tournament_name']) ?></td><td><span class="status-pill"><?= esc($r['status']) ?></span></td></tr><?php endforeach ?></tbody>
         </table>
     </div>
 </div>

@@ -8,5 +8,11 @@
     <h4>เกณฑ์การรับสมัคร</h4><p><?= nl2br(esc($tournament['application_criteria'] ?? '-')) ?></p>
     <h4>กฏกติกาและรูปแบบการแข่งขัน</h4><p><?= nl2br(esc(($tournament['rules'] ?? '-') . "\n" . ($tournament['format'] ?? ''))) ?></p>
     <h4>สถานที่การแข่งขัน</h4><p><?= esc($tournament['venue'] ?? '-') ?></p>
+
+    <?php if (($tournament['status'] ?? '') === 'open'): ?>
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="<?= site_url('member/tournaments/register/' . $tournament['Tournament_id']) ?>" class="btn-main" style="font-size: 1.1rem; padding: 12px 30px;">สมัครเข้าร่วมการแข่งขัน</a>
+        </div>
+    <?php endif; ?>
 </section>
 <?= $this->endSection() ?>
