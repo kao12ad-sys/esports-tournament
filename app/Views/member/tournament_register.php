@@ -14,8 +14,9 @@
 
             <div class="alert alert-info">
                 <?php 
-                    $activeCnt = max(1, (int)($tournament['active_players'] ?? 1));
-                    $subCount  = max(0, (int)($tournament['substitute_players'] ?? 0));
+                    $isSolo    = $tournament['competition_type'] === 'solo';
+                    $activeCnt = $isSolo ? 1 : max(1, (int)($tournament['active_players'] ?? 1));
+                    $subCount  = $isSolo ? 0 : max(0, (int)($tournament['substitute_players'] ?? 0));
                 ?>
                 <strong>เงื่อนไขการสมัคร:</strong><br>
                 - ตัวจริง (Active Players): ต้องเลือกให้ครบ <?= esc($activeCnt) ?> คน<br>

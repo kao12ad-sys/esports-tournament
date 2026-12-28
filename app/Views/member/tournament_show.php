@@ -18,7 +18,7 @@
     <div class="row">
         <div class="col-md-3">
             <div class="member-label">จำนวนผู้เล่น</div>
-            <strong>ตัวจริง <?= esc($tournament['active_players'] ?? 1) ?> คน<br>สำรองไม่เกิน <?= esc($tournament['substitute_players'] ?? 0) ?> คน</strong>
+            <strong>ตัวจริง <?= esc($tournament['competition_type'] === 'solo' ? 1 : ($tournament['active_players'] ?? 1)) ?> คน<br>สำรองไม่เกิน <?= esc($tournament['competition_type'] === 'solo' ? 0 : ($tournament['substitute_players'] ?? 0)) ?> คน</strong>
         </div>
         <div class="col-md-3"><div class="member-label">เปิดรับสมัคร</div><strong><?= esc($tournament['registration_open_at'] ?: '-') ?></strong></div>
         <div class="col-md-3"><div class="member-label">ปิดรับสมัคร</div><strong><?= esc($tournament['registration_close_at'] ?: '-') ?></strong></div>

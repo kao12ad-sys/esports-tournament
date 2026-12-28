@@ -21,7 +21,7 @@ class Reports extends BaseController
                 ->where('team_id', $teamId)
                 ->findAll() : [],
             'schedules' => $teamId ? (new ScheduleModel())
-                ->groupStart()->where('team_a_id', $teamId)->orWhere('team_b_id', $teamId)->groupEnd()
+                ->groupStart()->where('team_a_id', $teamId)->orWhere('team_b_id', $teamId)->orWhere('player_a_id', session('user_id'))->orWhere('player_b_id', session('user_id'))->groupEnd()
                 ->orderBy('scheduled_at', 'ASC')
                 ->findAll() : [],
         ]);

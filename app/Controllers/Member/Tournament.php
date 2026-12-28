@@ -179,18 +179,12 @@ class Tournament extends BaseController
             }
         }
 
-        $registrationModel = new RegistrationModel();
-        $existing = $registrationModel
-            ->where('tournament_id', $id)
-            ->groupStart()
-                ->where('team_id', session('team_id'))
-                ->orWhere('user_id', session('user_id'))
-            ->groupEnd()
-            ->first();
-
-        if ($existing) {
-            return redirect()->back()->with('error', 'ทีมนี้สมัครรายการนี้แล้ว');
+        if (! session('team_id')) {
+            return redirect()->back()->with('error', 'ต้องมีทีมก่อนสมัครการแข่งขัน');
         }
+
+        $isSolo = $tournament['competition_type'] === 'solo';
+        $registrationModel = new RegistrationModel();
 
         $rawActive = array_filter(array_map('intval', (array) $this->request->getPost('active_ids')));
         $rawSubstitute = array_filter(array_map('intval', (array) $this->request->getPost('substitute_ids')));
@@ -206,8 +200,9 @@ class Tournament extends BaseController
         $coachIds = array_values(array_unique($rawCoach));
         $allIds = array_merge($activeIds, $substituteIds, $coachIds);
 
-        $minPlayers = max(1, (int) ($tournament['active_players'] ?? 1));     // Active (from ref_games)
-        $maxPlayers = max(0, (int) ($tournament['substitute_players'] ?? 0)); // Substitute (from ref_games)
+        // รายการเดี่ยวใช้ผู้เล่น 1 คนเสมอ ส่วนรายการทีมใช้จำนวนตามเกม (ref_games)
+        $minPlayers = $isSolo ? 1 : max(1, (int) ($tournament['active_players'] ?? 1));
+        $maxPlayers = $isSolo ? 0 : max(0, (int) ($tournament['substitute_players'] ?? 0));
 
         if (count($activeIds) !== $minPlayers) {
             return redirect()->back()->with('error', 'จำนวนผู้เล่นตัวจริงต้องมี ' . $minPlayers . ' คน');
@@ -231,20 +226,35 @@ class Tournament extends BaseController
             return redirect()->back()->with('error', 'รายชื่อสมาชิกที่เลือกไม่ถูกต้อง หรือไม่ได้อยู่ในทีมของคุณ');
         }
 
+        if ($isSolo) {
+            foreach ($validMembers as $member) {
+                if ((int) $member['id'] === $activeIds[0] && ! in_array($member['role'], ['amateur_athlete', 'pro_athlete'], true)) {
+                    return redirect()->back()->with('error', 'ผู้แข่งรายการเดี่ยวต้องเป็นนักกีฬา');
+                }
+            }
+        }
+
+        // ทีมหนึ่งสมัครได้หนึ่งใบต่อรายการ และผู้เล่นเดี่ยวคนเดียวกันสมัครซ้ำไม่ได้
+        $existing = $registrationModel
+            ->where('tournament_id', $id)
+            ->groupStart()
+                ->where('team_id', session('team_id'))
+                ->orWhere('user_id', $isSolo ? $activeIds[0] : session('user_id'))
+            ->groupEnd()
+            ->first();
+
+        if ($existing) {
+            return redirect()->back()->with('error', 'สมัครรายการนี้แล้ว');
+        }
+
         $data = [
             'tournament_id' => $id,
-            
+            'team_id' => session('team_id'),
             'status' => 'pending',
-            
         ];
 
-        if ($tournament['competition_type'] === 'team') {
-            if (! session('team_id')) {
-                return redirect()->back()->with('error', 'ต้องมีทีมก่อนสมัครรายการประเภททีม');
-            }
-            $data['team_id'] = session('team_id');
-        } else {
-            $data['user_id'] = session('user_id');
+        if ($isSolo) {
+            $data['user_id'] = $activeIds[0];
         }
 
         $registrationId = $registrationModel->insert($data);
